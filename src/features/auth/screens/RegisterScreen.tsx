@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Pressable } from "react-native";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import DocumentPicker from "react-native-document-picker";
 import type { AnyObjectSchema } from "yup";
 import type { Resolver } from "react-hook-form";
 
-import { registerPatientSchema, registerProSchema } from "../auth/validators";
-import { registerPatientApi, registerProApi } from "../auth/authApi";
+import { registerPatientSchema, registerProSchema } from "../validators";
+import { registerPatientApi, registerProApi } from "../authApi";
 
 type Mode = "patient" | "professional";
 
@@ -22,39 +22,31 @@ type RegisterFormData = {
   delegation: string;
   acceptTerms: boolean;
 
-  // patient
   firstName: string;
   lastName: string;
 
-  // pro
   fullName: string;
   profession: string;
 };
 
 type DiplomaFile = { uri: string; name: string; type: string };
 
-type FieldProps = {
-  name: keyof RegisterFormData;
-  label: string;
-  secureTextEntry?: boolean;
-};
-
 export default function RegisterScreen() {
   const [mode, setMode] = useState<Mode>("patient");
   const [diplomaFile, setDiplomaFile] = useState<DiplomaFile | null>(null);
 
-  // ✅ Typage safe en TSX (pas de useMemo<...> générique)
   const schema = useMemo((): AnyObjectSchema => {
     return mode === "patient" ? (registerPatientSchema as AnyObjectSchema) : (registerProSchema as AnyObjectSchema);
   }, [mode]);
 
-  // ✅ Resolver typé (évite rouge)
   const resolver = yupResolver(schema) as unknown as Resolver<RegisterFormData>;
 
   const {
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver,
@@ -71,7 +63,6 @@ export default function RegisterScreen() {
 
       firstName: "",
       lastName: "",
-
       fullName: "",
       profession: "",
     },
@@ -80,7 +71,7 @@ export default function RegisterScreen() {
   const switchMode = (m: Mode) => {
     setMode(m);
     setDiplomaFile(null);
-    reset(); // selon CDC: changement d’onglet réinitialise le formulaire
+    reset();
   };
 
   const pickDiploma = async () => {
@@ -120,7 +111,6 @@ export default function RegisterScreen() {
         return;
       }
 
-      // professional
       if (!diplomaFile) {
         Alert.alert("Erreur", "Le diplôme est requis.");
         return;
@@ -147,10 +137,19 @@ export default function RegisterScreen() {
     }
   };
 
-  const Field = ({ name, label, secureTextEntry }: FieldProps) => (
+  const Field = ({
+    name,
+    label,
+    secureTextEntry,
+    keyboardType,
+  }: {
+    name: keyof RegisterFormData;
+    label: string;
+    secureTextEntry?: boolean;
+    keyboardType?: any;
+  }) => (
     <View style={{ marginTop: 10 }}>
       <Text>{label}</Text>
-
       <Controller
         control={control}
         name={name as any}
@@ -159,31 +158,27 @@ export default function RegisterScreen() {
             value={String(value ?? "")}
             onChangeText={onChange}
             secureTextEntry={secureTextEntry}
+            keyboardType={keyboardType}
             style={{ borderWidth: 1, borderColor: "#ccc", borderRadius: 8, padding: 12, marginTop: 6 }}
           />
         )}
       />
-
-      {errors[name]?.message ? (
-        <Text style={{ color: "red" }}>{String(errors[name]?.message)}</Text>
-      ) : null}
+      {errors[name]?.message ? <Text style={{ color: "red" }}>{String(errors[name]?.message)}</Text> : null}
     </View>
   );
 
+  const gender = watch("gender");
+  const acceptTerms = watch("acceptTerms");
+
   return (
-    <View style={{ flex: 1, padding: 16 }}>
+    <ScrollView contentContainerStyle={{ padding: 16 }}>
       <Text style={{ fontSize: 22, fontWeight: "700", marginBottom: 12 }}>Inscription</Text>
 
-      {/* Tabs Patient/Pro */}
+      {/* Tabs */}
       <View style={{ flexDirection: "row", gap: 10, marginBottom: 8 }}>
         <TouchableOpacity
           onPress={() => switchMode("patient")}
-          style={{
-            flex: 1,
-            padding: 12,
-            borderRadius: 10,
-            backgroundColor: mode === "patient" ? "#111" : "#eee",
-          }}
+          style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: mode === "patient" ? "#111" : "#eee" }}
         >
           <Text style={{ textAlign: "center", color: mode === "patient" ? "#fff" : "#111", fontWeight: "700" }}>
             Patient
@@ -192,12 +187,7 @@ export default function RegisterScreen() {
 
         <TouchableOpacity
           onPress={() => switchMode("professional")}
-          style={{
-            flex: 1,
-            padding: 12,
-            borderRadius: 10,
-            backgroundColor: mode === "professional" ? "#111" : "#eee",
-          }}
+          style={{ flex: 1, padding: 12, borderRadius: 10, backgroundColor: mode === "professional" ? "#111" : "#eee" }}
         >
           <Text style={{ textAlign: "center", color: mode === "professional" ? "#fff" : "#111", fontWeight: "700" }}>
             Professionnel
@@ -205,7 +195,7 @@ export default function RegisterScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Champs spécifiques */}
+      {/* Spécifiques */}
       {mode === "patient" ? (
         <>
           <Field name="firstName" label="Prénom" />
@@ -218,30 +208,65 @@ export default function RegisterScreen() {
         </>
       )}
 
-      {/* Champs communs */}
+      {/* Communs */}
       <Field name="date_of_birth" label="Date de naissance (YYYY-MM-DD)" />
-      <Field name="phone" label="Téléphone" />
-      <Field name="email" label="Email" />
+      <Field name="phone" label="Téléphone" keyboardType="phone-pad" />
+      <Field name="email" label="Email" keyboardType="email-address" />
       <Field name="password" label="Mot de passe" secureTextEntry />
       <Field name="password_confirmation" label="Confirmer mot de passe" secureTextEntry />
       <Field name="governorate" label="Gouvernorat" />
       <Field name="delegation" label="Délégation" />
-      <Field name="gender" label="Genre (MALE / FEMALE)" />
 
-      {/* Diplôme pro */}
+      {/* Gender radio */}
+      <View style={{ marginTop: 12 }}>
+        <Text>Genre</Text>
+        <View style={{ flexDirection: "row", gap: 12, marginTop: 8 }}>
+          {(["MALE", "FEMALE"] as const).map((g) => {
+            const active = gender === g;
+            return (
+              <Pressable
+                key={g}
+                onPress={() => setValue("gender", g, { shouldValidate: true })}
+                style={{
+                  padding: 10,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  backgroundColor: active ? "#111" : "white",
+                }}
+              >
+                <Text style={{ color: active ? "white" : "#111", fontWeight: "700" }}>
+                  {g === "MALE" ? "Masculin" : "Féminin"}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {!!errors.gender?.message && <Text style={{ color: "red" }}>{String(errors.gender.message)}</Text>}
+      </View>
+
+      {/* Diplôme */}
       {mode === "professional" && (
         <View style={{ marginTop: 12 }}>
-          <TouchableOpacity
-            onPress={pickDiploma}
-            style={{ backgroundColor: "#eee", padding: 12, borderRadius: 10, alignItems: "center" }}
-          >
+          <TouchableOpacity onPress={pickDiploma} style={{ backgroundColor: "#eee", padding: 12, borderRadius: 10, alignItems: "center" }}>
             <Text style={{ fontWeight: "700" }}>{diplomaFile ? "Changer le diplôme" : "Choisir le diplôme"}</Text>
           </TouchableOpacity>
-
           {diplomaFile && <Text style={{ marginTop: 6 }}>📎 {diplomaFile.name}</Text>}
         </View>
       )}
 
+      {/* Accept terms */}
+      <Pressable
+        onPress={() => setValue("acceptTerms", !acceptTerms, { shouldValidate: true })}
+        style={{ flexDirection: "row", alignItems: "center", marginTop: 14, gap: 10 }}
+      >
+        <View style={{ width: 22, height: 22, borderWidth: 1, borderRadius: 6, alignItems: "center", justifyContent: "center" }}>
+          {acceptTerms ? <View style={{ width: 12, height: 12, backgroundColor: "#111", borderRadius: 3 }} /> : null}
+        </View>
+        <Text>J’accepte les CGU</Text>
+      </Pressable>
+      {!!errors.acceptTerms?.message && <Text style={{ color: "red" }}>{String(errors.acceptTerms.message)}</Text>}
+
+      {/* Submit */}
       <TouchableOpacity
         onPress={handleSubmit(onSubmit)}
         disabled={isSubmitting}
@@ -256,6 +281,8 @@ export default function RegisterScreen() {
       >
         {isSubmitting ? <ActivityIndicator /> : <Text style={{ color: "#fff", fontWeight: "700" }}>S’INSCRIRE</Text>}
       </TouchableOpacity>
-    </View>
+
+      <View style={{ height: 30 }} />
+    </ScrollView>
   );
 }

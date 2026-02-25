@@ -1,19 +1,32 @@
 import React, { useEffect } from "react";
 import { NavigationContainer } from "@react-navigation/native";
+
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { bootstrapAuth } from "../features/auth/authSlice";
-import AuthStack from "./AuthStack";
-import MainTabs from "./MainTabs";
+import { AuthStack } from "./AuthStack";
+import { MainTabs } from "./MainTabs";
 
-export default function RootNavigator() {
+export default function RootNavigation() {
   const dispatch = useAppDispatch();
-  const { token, bootstrapped } = useAppSelector((s) => s.auth);
+
+  // ✅ ICI: bootstrapped (pas isBootstrapped)
+  const { bootstrapped, token } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
     dispatch(bootstrapAuth());
   }, [dispatch]);
 
-  if (!bootstrapped) return null;
+  if (!bootstrapped) {
+    return (
+      <NavigationContainer>
+        <AuthStack initialRouteName="Splash" />
+      </NavigationContainer>
+    );
+  }
 
-  return <NavigationContainer>{token ? <MainTabs /> : <AuthStack />}</NavigationContainer>;
+  return (
+    <NavigationContainer>
+      {token ? <MainTabs /> : <AuthStack initialRouteName="Splash" />}
+    </NavigationContainer>
+  );
 }

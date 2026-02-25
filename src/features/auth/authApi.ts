@@ -4,11 +4,15 @@ import { setToken, setUser } from "../../storage/secureStorage";
 
 export async function loginApi(payload: { email: string; password: string }) {
   const res = await api.post(ENDPOINTS.login, payload);
-  const token = res.data?.data?.access_token;
-  const user = res.data?.data?.user;
+
+  const token = res.data?.data?.access_token ?? res.data?.access_token;
+  const user = res.data?.data?.user ?? res.data?.user;
+
   if (!token || !user) throw new Error("Réponse login invalide");
+
   await setToken(token);
   await setUser(user);
+
   return { token, user };
 }
 
@@ -61,11 +65,15 @@ export async function registerProApi(
   form.append("delegation", payload.delegation);
   form.append("role", "professional");
   form.append("profession", payload.profession);
-  form.append("diploma_file", {
-    uri: payload.diplomaFile.uri,
-    name: payload.diplomaFile.name,
-    type: payload.diplomaFile.type,
-  } as any);
+
+  form.append(
+    "diploma_file",
+    {
+      uri: payload.diplomaFile.uri,
+      name: payload.diplomaFile.name,
+      type: payload.diplomaFile.type,
+    } as any
+  );
 
   const res = await api.post(ENDPOINTS.register, form, {
     headers: { "Content-Type": "multipart/form-data" },

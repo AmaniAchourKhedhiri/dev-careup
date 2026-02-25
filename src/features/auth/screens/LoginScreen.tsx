@@ -1,26 +1,34 @@
-import React from "react";
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from "react-native";
+import React, { useEffect } from "react";
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { setAuth } from "../auth/authSlice";
-import { loginApi } from "../auth/authApi";
-import { loginSchema } from "../auth/validators";
-import { useAppDispatch } from "../../app/hooks";
-
+import { useAppDispatch, useAppSelector } from "../../../app/hooks";
+import { loginThunk } from "../authSlice";
+import { loginSchema } from "../validators";
 
 type Form = { email: string; password: string };
 
 export default function LoginScreen() {
   const dispatch = useAppDispatch();
-  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<Form>({
+  const { loading, error } = useAppSelector((s) => s.auth);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Form>({
     resolver: yupResolver(loginSchema) as any,
     defaultValues: { email: "", password: "" },
   });
 
+  useEffect(() => {
+    if (error) Alert.alert("Erreur", error);
+  }, [error]);
+
   const onSubmit = async (values: Form) => {
-    const { token, user } = await loginApi(values);
-    dispatch(setAuth({ token, user }));
-    // toast: "Connexion réussie"
+    const res = await dispatch(loginThunk(values));
+    if (loginThunk.rejected.match(res)) return;
+    // navigation vers main est gérée par Root (token change)
   };
 
   return (
@@ -60,17 +68,17 @@ export default function LoginScreen() {
 
       <TouchableOpacity
         onPress={handleSubmit(onSubmit)}
-        disabled={isSubmitting}
+        disabled={loading}
         style={{
           marginTop: 18,
           backgroundColor: "#111",
           padding: 14,
           borderRadius: 10,
           alignItems: "center",
-          opacity: isSubmitting ? 0.7 : 1,
+          opacity: loading ? 0.7 : 1,
         }}
       >
-        {isSubmitting ? <ActivityIndicator /> : <Text style={{ color: "#fff", fontWeight: "700" }}>SE CONNECTER</Text>}
+        {loading ? <ActivityIndicator /> : <Text style={{ color: "#fff", fontWeight: "700" }}>SE CONNECTER</Text>}
       </TouchableOpacity>
     </View>
   );

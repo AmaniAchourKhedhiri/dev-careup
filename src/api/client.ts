@@ -1,26 +1,30 @@
 import axios from "axios";
+import { API } from "./endpoints";
 import { getToken } from "../storage/secureStorage";
 import { store } from "../app/store";
-import { logoutSuccess } from "../features/auth/authSlice";
+import { logout } from "../features/auth/authSlice";
 
 export const api = axios.create({
-  baseURL: "https://api.careup.tn",
+  baseURL: API.BASE_URL,
   timeout: 10000,
   headers: { "Content-Type": "application/json" },
 });
 
 api.interceptors.request.use(async (config) => {
   const token = await getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    config.headers = config.headers ?? {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 
 api.interceptors.response.use(
   (res) => res,
-  async (error) => {
-    if (error?.response?.status === 401) {
-      store.dispatch(logoutSuccess());
+  async (err) => {
+    if (err?.response?.status === 401) {
+      store.dispatch(logout());
     }
-    return Promise.reject(error);
+    return Promise.reject(err);
   }
 );

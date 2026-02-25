@@ -1,0 +1,24 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "logout": "Déconnexion",
+    "retry": "Réessayer"
+  },
+  "auth": {
+    "login": "Connexion",
+    "register": "Inscription",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer mot de passe",
+    "successLogin": "Connexion réussie",
+    "wrongCreds": "Email ou mot de passe incorrect",
+    "successRegister": "Inscription réussie"
+  },
+  "tabs": {
+    "home": "Accueil",
+    "demandes": "Demandes",
+    "new": "Nouvelle",
+    "discussions": "Discussions",
+    "profile": "Profil"
+  }
+}
