@@ -12,10 +12,12 @@ export const api = axios.create({
 
 api.interceptors.request.use(async (config) => {
   const token = await getToken();
+
   if (token) {
     config.headers = config.headers ?? {};
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
@@ -25,6 +27,7 @@ api.interceptors.response.use(
     if (err?.response?.status === 401) {
       store.dispatch(logout());
     }
-    return Promise.reject(err);
+
+    throw err; // ✅ بدل Promise.reject
   }
 );

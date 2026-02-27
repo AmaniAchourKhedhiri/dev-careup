@@ -1,38 +1,24 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { View, Text } from "react-native";
 
-const Stack = createNativeStackNavigator();
+import { ServiceTypesScreen } from "./ServiceTypesScreen";
+import { ServiceFormScreen }  from "./ServiceFormScreen";
+import { ServicesStackParamList } from "../../../navigation/types";
 
-function ServicesHomeScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Services</Text>
-    </View>
-  );
-}
+const Stack = createNativeStackNavigator<ServicesStackParamList>();
 
-function ServiceDetailsScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Détails Service</Text>
-    </View>
-  );
-}
-
-// ✅ named export (import { ServicesStack } ...)
 export function ServicesStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerTitleAlign: "center" }}>
       <Stack.Screen
-        name="ServicesHome"
-        component={ServicesHomeScreen}
-        options={{ title: "Services" }}
+        name="ServiceTypes"
+        component={ServiceTypesScreen}
+        options={{ title: "Nouvelle Demande" }}
       />
       <Stack.Screen
-        name="ServiceDetails"
-        component={ServiceDetailsScreen}
-        options={{ title: "Détails" }}
+        name="ServiceForm"
+        component={ServiceFormScreen}
+        options={{ title: "Formulaire" }}
       />
     </Stack.Navigator>
   );

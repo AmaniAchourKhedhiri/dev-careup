@@ -6,6 +6,9 @@ export function formatDate(isoDate?: string): string {
   } catch { return isoDate; }
 }
 
+/** Alias de formatDate — utilisé dans les listes de demandes */
+export const formatDateShort = formatDate;
+
 export function formatTime(isoDate?: string): string {
   if (!isoDate) return "—";
   try {

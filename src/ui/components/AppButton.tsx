@@ -6,45 +6,72 @@ import {
   StyleSheet,
   ViewStyle,
 } from "react-native";
+import { colors } from "../../theme/colors";
+import { spacing, radius } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
 
 type Props = {
-  title: string;
+  /** Accepte title, label ou children (string) indifféremment */
+  title?: string;
+  label?: string;
+  children?: string;
   onPress: () => void;
   loading?: boolean;
+  disabled?: boolean;
+  variant?: "primary" | "outline";
+  fullWidth?: boolean;
   style?: ViewStyle;
 };
 
-export default function AppButton({
+export function AppButton({
   title,
+  label,
+  children,
   onPress,
   loading = false,
+  disabled = false,
+  variant = "primary",
+  fullWidth = true,
   style,
 }: Props) {
+  const text = title ?? label ?? children ?? "";
+  const isOutline = variant === "outline";
+
   return (
     <TouchableOpacity
       onPress={onPress}
-      disabled={loading}
-      style={[styles.button, style, loading && { opacity: 0.7 }]}
+      disabled={loading || disabled}
+      style={[
+        styles.base,
+        isOutline ? styles.outline : styles.primary,
+        !fullWidth && styles.selfStart,
+        (loading || disabled) && styles.disabled,
+        style,
+      ]}
     >
       {loading ? (
-        <ActivityIndicator color="#fff" />
+        <ActivityIndicator color={isOutline ? colors.navy : colors.white} />
       ) : (
-        <Text style={styles.text}>{title}</Text>
+        <Text style={[styles.text, isOutline && styles.textOutline]}>{text}</Text>
       )}
     </TouchableOpacity>
   );
 }
 
+export default AppButton;
+
 const styles = StyleSheet.create({
-  button: {
-    backgroundColor: "#111",
-    paddingVertical: 14,
-    borderRadius: 10,
+  base: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
     alignItems: "center",
+    justifyContent: "center",
   },
-  text: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 16,
-  },
+  primary:   { backgroundColor: colors.navy },
+  outline:   { backgroundColor: "transparent", borderWidth: 1.5, borderColor: colors.navy },
+  selfStart: { alignSelf: "flex-start" },
+  disabled:  { opacity: 0.6 },
+  text:      { ...typography.button, color: colors.white },
+  textOutline: { color: colors.navy },
 });

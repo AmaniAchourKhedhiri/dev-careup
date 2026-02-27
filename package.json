@@ -1,5 +1,5 @@
 {
-  "name": "com.careup.mobile",
+  "name": "careup",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -21,17 +21,17 @@
     "axios": "^1.13.5",
     "i18next": "^25.8.13",
     "react": "19.2.3",
-    "react-hook-form": "^7.71.1",
+    "react-hook-form": "^7.71.2",
     "react-i18next": "^16.5.4",
     "react-native": "0.84.0",
+    "react-native-document-picker": "^9.3.1",
     "react-native-gesture-handler": "^2.30.0",
     "react-native-keychain": "^10.0.0",
-    "react-native-reanimated": "^4.2.2",
+    "react-native-reanimated": "^3.16.7",
     "react-native-safe-area-context": "^5.6.2",
     "react-native-screens": "^4.23.0",
     "react-native-toast-message": "^2.3.3",
     "react-native-vector-icons": "^10.3.0",
-    "react-native-worklets": "^0.7.4",
     "react-redux": "^9.2.0",
     "yup": "^1.7.1"
   },

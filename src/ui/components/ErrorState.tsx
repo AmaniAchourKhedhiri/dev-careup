@@ -7,17 +7,29 @@ import { typography } from "../../theme/typography";
 
 type Props = { message?: string; onRetry?: () => void; retryLabel?: string };
 
-export default function ErrorState({ message = "Une erreur est survenue.", onRetry, retryLabel = "Réessayer" }: Props) {
+export function ErrorState({
+  message = "Une erreur est survenue.",
+  onRetry,
+  retryLabel = "Réessayer",
+}: Props) {
   return (
     <View style={styles.container}>
       <Text style={styles.icon}>⚠️</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry && (
-        <AppButton label={retryLabel} onPress={onRetry} variant="outline" fullWidth={false} style={{ marginTop: spacing.md }} />
+        <AppButton
+          label={retryLabel}
+          onPress={onRetry}
+          variant="outline"
+          fullWidth={false}
+          style={{ marginTop: spacing.md }}
+        />
       )}
     </View>
   );
 }
+
+export default ErrorState;
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.xl },

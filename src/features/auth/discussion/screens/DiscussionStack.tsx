@@ -1,38 +1,24 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { View, Text } from "react-native";
+// ✅ 4 niveaux : screens/ → discussion/ → auth/ → features/ → src/navigation/
+import type { DiscussionsStackParamList } from "../../../../navigation/types";
+import { DiscussionsScreen }   from "./DiscussionsScreen";
+import { ConversationScreen }  from "./ConversationScreen";
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<DiscussionsStackParamList>();
 
-function DiscussionsListScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Discussions (liste)</Text>
-    </View>
-  );
-}
-
-function ChatScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Chat</Text>
-    </View>
-  );
-}
-
-// ✅ named export (import { DiscussionsStack } ...)
 export function DiscussionsStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerTitleAlign: "center" }}>
       <Stack.Screen
-        name="DiscussionsList"
-        component={DiscussionsListScreen}
-        options={{ title: "Discussions" }}
+        name="Discussions"
+        component={DiscussionsScreen}
+        options={{ title: "Mes Discussions" }}
       />
       <Stack.Screen
-        name="Chat"
-        component={ChatScreen}
-        options={{ title: "Chat" }}
+        name="Conversation"
+        component={ConversationScreen}
+        options={({ route }) => ({ title: (route.params as any)?.name ?? "Conversation" })}
       />
     </Stack.Navigator>
   );

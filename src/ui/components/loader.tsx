@@ -4,7 +4,7 @@ import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
 import { typography } from "../../theme/typography";
 
-export default function Loader({ label }: { label?: string }) {
+export function Loader({ label }: { label?: string }) {
   return (
     <View style={styles.container}>
       <ActivityIndicator size="large" color={colors.cyan} />
@@ -12,6 +12,8 @@ export default function Loader({ label }: { label?: string }) {
     </View>
   );
 }
+
+export default Loader;
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", alignItems: "center" },

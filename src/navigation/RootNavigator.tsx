@@ -1,32 +1,35 @@
 import React, { useEffect } from "react";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
-
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { bootstrapAuth } from "../features/auth/authSlice";
 import { AuthStack } from "./AuthStack";
 import { MainTabs } from "./MainTabs";
+import { SplashScreen } from "../features/auth/screens/SplashScreen";
+import { colors } from "../theme/colors";
 
 export default function RootNavigation() {
   const dispatch = useAppDispatch();
-
-  // ✅ ICI: bootstrapped (pas isBootstrapped)
-  const { bootstrapped, token } = useAppSelector((state) => state.auth);
+  const { bootstrapped, token } = useAppSelector((s) => s.auth);
 
   useEffect(() => {
     dispatch(bootstrapAuth());
   }, [dispatch]);
 
+  // Pendant le bootstrap, afficher le splash sans NavigationContainer
+  // pour éviter les conflits de navigation
   if (!bootstrapped) {
-    return (
-      <NavigationContainer>
-        <AuthStack initialRouteName="Splash" />
-      </NavigationContainer>
-    );
+    return <SplashScreen />;
   }
 
   return (
     <NavigationContainer>
-      {token ? <MainTabs /> : <AuthStack initialRouteName="Splash" />}
+      {token ? (
+        <MainTabs />
+      ) : (
+        // Après bootstrap sans token → Welcome directement (pas Splash)
+        <AuthStack initialRouteName="Welcome" />
+      )}
     </NavigationContainer>
   );
 }

@@ -1,12 +1,12 @@
 import { api } from "../../api/client";
-import { ENDPOINTS } from "../../api/endpoints";
+import { API } from "../../api/endpoints";
 import { setToken, setUser } from "../../storage/secureStorage";
 
 export async function loginApi(payload: { email: string; password: string }) {
-  const res = await api.post(ENDPOINTS.login, payload);
+  const res = await api.post(API.AUTH.LOGIN, payload);
 
   const token = res.data?.data?.access_token ?? res.data?.access_token;
-  const user = res.data?.data?.user ?? res.data?.user;
+  const user  = res.data?.data?.user          ?? res.data?.user;
 
   if (!token || !user) throw new Error("Réponse login invalide");
 
@@ -27,7 +27,9 @@ export type RegisterCommon = {
   delegation: string;
 };
 
-export async function registerPatientApi(payload: RegisterCommon & { firstName: string; lastName: string }) {
+export async function registerPatientApi(
+  payload: RegisterCommon & { firstName: string; lastName: string }
+) {
   const form = new FormData();
   form.append("name", `${payload.firstName} ${payload.lastName}`.trim());
   form.append("date_of_birth", payload.date_of_birth);
@@ -40,7 +42,7 @@ export async function registerPatientApi(payload: RegisterCommon & { firstName: 
   form.append("delegation", payload.delegation);
   form.append("role", "patient");
 
-  const res = await api.post(ENDPOINTS.register, form, {
+  const res = await api.post(API.AUTH.REGISTER, form, {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return res.data;
@@ -65,17 +67,13 @@ export async function registerProApi(
   form.append("delegation", payload.delegation);
   form.append("role", "professional");
   form.append("profession", payload.profession);
+  form.append("diploma_file", {
+    uri:  payload.diplomaFile.uri,
+    name: payload.diplomaFile.name,
+    type: payload.diplomaFile.type,
+  } as any);
 
-  form.append(
-    "diploma_file",
-    {
-      uri: payload.diplomaFile.uri,
-      name: payload.diplomaFile.name,
-      type: payload.diplomaFile.type,
-    } as any
-  );
-
-  const res = await api.post(ENDPOINTS.register, form, {
+  const res = await api.post(API.AUTH.REGISTER, form, {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return res.data;

@@ -1,38 +1,18 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { View, Text } from "react-native";
 
-const Stack = createNativeStackNavigator();
+import { ProfileScreen } from "./ProfileScreen";
+import { ProfileStackParamList } from "../../../navigation/types";
 
-function ProfileScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Profil</Text>
-    </View>
-  );
-}
+const Stack = createNativeStackNavigator<ProfileStackParamList>();
 
-function EditProfileScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>Modifier Profil</Text>
-    </View>
-  );
-}
-
-// ✅ named export (import { ProfileStack } ...)
 export function ProfileStack() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerTitleAlign: "center" }}>
       <Stack.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{ title: "Profil" }}
-      />
-      <Stack.Screen
-        name="EditProfile"
-        component={EditProfileScreen}
-        options={{ title: "Modifier" }}
+        options={{ title: "Mon Profil" }}
       />
     </Stack.Navigator>
   );

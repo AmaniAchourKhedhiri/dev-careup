@@ -1,33 +1,33 @@
 export type AuthStackParamList = {
-  Splash: undefined;
-  Welcome: undefined;
-  Login: undefined;
+  Splash:   undefined;
+  Welcome:  undefined;
+  Login:    undefined;
   Register: undefined;
-  About: undefined;
-  Contact: undefined;
-  Cgu: undefined;
+  About:    undefined;
+  Contact:  undefined;
+  Cgu:      undefined;
 };
 
 export type MainTabsParamList = {
-  HomeTab: undefined;
-  DemandesTab: undefined;
-  ServicesTab: undefined;
+  HomeTab:        undefined;
+  DemandesTab:    undefined;
+  ServicesTab:    undefined;
   DiscussionsTab: undefined;
-  ProfileTab: undefined;
+  ProfileTab:     undefined;
 };
 
 export type DemandesStackParamList = {
-  MyDemandes: undefined;
+  MyDemandes:    undefined;
   DemandeDetail: { id: string | number };
 };
 
 export type ServicesStackParamList = {
   ServiceTypes: undefined;
-  ServiceForm: { serviceId: string | number };
+  ServiceForm:  { serviceId: string | number };
 };
 
 export type DiscussionsStackParamList = {
-  Discussions: undefined;
+  Discussions:  undefined;
   Conversation: { id: string | number; name: string };
 };
 
