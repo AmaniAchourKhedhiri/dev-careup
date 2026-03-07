@@ -1,122 +1,124 @@
-import React, { useEffect } from "react";
+import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, ActivityIndicator,
-  ScrollView, StyleSheet,
-} from "react-native";
-import { useForm, Controller } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import Toast from "react-native-toast-message";
-import { useAppDispatch, useAppSelector } from "../../../app/hooks";
-import { loginThunk } from "../authSlice";
-import { loginSchema } from "../validators";
-import AppInput from "../../../ui/components/AppInput";
-import LanguagePicker from "../components/LanguagePicker";
-import { colors } from "../../../theme/colors";
-import { spacing, radius } from "../../../theme/spacing";
-import { typography } from "../../../theme/typography";
+  View, Text, TouchableOpacity, StyleSheet,
+  SafeAreaView, ScrollView, StatusBar, ActivityIndicator, Alert,
+  Image,
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { C, FONT } from '../../../theme/colors';
 
-type Form = { email: string; password: string };
+import AppInput from '../../../ui/components/AppInput';
+import { loginApi } from '../authApi';
+import { setSession } from '../authSlice';
+import { useAppDispatch } from '../../../app/hooks';
 
-export function LoginScreen({ navigation }: any) {
+type Props = { navigation: NativeStackNavigationProp<any> };
+
+export default function LoginScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
-  const { loading, error } = useAppSelector((s) => s.auth);
+  const [email,   setEmail]   = useState('');
+  const [pass,    setPass]    = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errors,  setErrors]  = useState<{ email?: string; pass?: string }>({});
 
-  const { control, handleSubmit, formState: { errors } } = useForm<Form>({
-    resolver: yupResolver(loginSchema) as any,
-    defaultValues: { email: "", password: "" },
-  });
+  const validate = () => {
+    const e: typeof errors = {};
+    if (!email.trim())                  e.email = "L'email est requis";
+    else if (!/\S+@\S+\.\S+/.test(email)) e.email = "Format d'email invalide";
+    if (!pass)                          e.pass  = "Le mot de passe est requis";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
 
-  useEffect(() => {
-    if (error) Toast.show({ type: "error", text1: "Erreur", text2: error });
-  }, [error]);
-
-  const onSubmit = async (values: Form) => {
-    const res = await dispatch(loginThunk(values));
-    if (loginThunk.fulfilled.match(res)) {
-      Toast.show({ type: "success", text1: "Connexion réussie" });
-      // La navigation est gérée par RootNavigator (changement de token)
+  const handleLogin = async () => {
+    if (!validate()) return;
+    setLoading(true);
+    try {
+      const result = await loginApi({ email: email.trim(), password: pass });
+      dispatch(setSession({ token: result.token, user: result.user }));
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || 'Email ou mot de passe incorrect';
+      Alert.alert('Connexion échouée', msg);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Connexion</Text>
+    <SafeAreaView style={s.safe}>
+      <StatusBar barStyle="light-content" backgroundColor="#001551" />
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-      <Controller
-        control={control}
-        name="email"
-        render={({ field: { onChange, value } }) => (
+        <LinearGradient colors={C.gradNavy} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={s.header}>
+          <View style={s.blobTR} />
+          <View style={s.blobBL} />
+          <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
+            <Text style={s.backIcon}>‹</Text>
+          </TouchableOpacity>
+         <View style={{ marginBottom: 14 }}>
+  <Image
+    source={require("../../../../assets/logo/logo-2.png")}
+    style={{ width: 120, height: 38, resizeMode: "contain" }}
+  />
+</View>
+          <Text style={s.title}>Connexion</Text>
+          <Text style={s.subtitle}>Connectez-vous à votre espace santé</Text>
+        </LinearGradient>
+
+        <View style={s.form}>
           <AppInput
-            label="Email"
-            value={value}
-            onChangeText={onChange}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            error={errors.email?.message}
+            label="Email" icon="✉️" keyboardType="email-address"
+            placeholder="votre@email.com" value={email} onChangeText={setEmail}
+            autoCapitalize="none" required
           />
-        )}
-      />
+          {errors.email && <Text style={s.errText}>{errors.email}</Text>}
 
-      <Controller
-        control={control}
-        name="password"
-        render={({ field: { onChange, value } }) => (
           <AppInput
-            label="Mot de passe"
-            value={value}
-            onChangeText={onChange}
-            secureTextEntry
-            error={errors.password?.message}
+            label="Mot de passe" icon="🔒" placeholder="••••••••"
+            value={pass} onChangeText={setPass} password required
           />
-        )}
-      />
+          {errors.pass && <Text style={s.errText}>{errors.pass}</Text>}
 
-      <TouchableOpacity
-        onPress={handleSubmit(onSubmit)}
-        disabled={loading}
-        style={[styles.btn, loading && { opacity: 0.7 }]}
-      >
-        {loading
-          ? <ActivityIndicator color="#fff" />
-          : <Text style={styles.btnText}>SE CONNECTER</Text>}
-      </TouchableOpacity>
+          <TouchableOpacity style={s.forgotRow}>
+            <Text style={s.forgotText}>Mot de passe oublié ?</Text>
+          </TouchableOpacity>
 
-      <TouchableOpacity
-        onPress={() => navigation.navigate("Register")}
-        style={{ marginTop: spacing.base }}
-      >
-        <Text style={{ textAlign: "center", color: colors.blue }}>
-          Vous n'avez pas de compte ? S'inscrire
-        </Text>
-      </TouchableOpacity>
+          <TouchableOpacity onPress={handleLogin} disabled={loading} activeOpacity={0.85} style={{ opacity: loading ? 0.8 : 1 }}>
+            <LinearGradient colors={loading ? ['#ccc', '#aaa'] : C.gradPrimary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.loginBtn}>
+              {loading
+                ? <ActivityIndicator size="small" color="#fff" />
+                : <Text style={s.loginBtnText}>SE CONNECTER  →</Text>
+              }
+            </LinearGradient>
+          </TouchableOpacity>
 
-      <View style={{ marginTop: spacing.xl }}>
-        <LanguagePicker />
-      </View>
-
-      <View style={{ flexDirection: "row", justifyContent: "center", gap: spacing.base, marginTop: spacing.lg }}>
-        <TouchableOpacity onPress={() => navigation.navigate("About")}>
-          <Text style={{ color: colors.textMuted }}>À propos</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("Contact")}>
-          <Text style={{ color: colors.textMuted }}>Contact</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+          <Text style={s.registerLink}>
+            Pas de compte ?{' '}
+            <Text style={{ color: C.primary, fontFamily: FONT.extraBold }} onPress={() => navigation.navigate('Register')}>
+              S'inscrire
+            </Text>
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
-export default LoginScreen;
-
-const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: spacing.lg, justifyContent: "center" },
-  title:     { ...typography.h1, color: colors.navy, marginBottom: spacing.xl, textAlign: "center" },
-  btn: {
-    backgroundColor: colors.navy,
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    alignItems: "center",
-    marginTop: spacing.md,
-  },
-  btnText:   { ...typography.button, color: "#fff" },
+const s = StyleSheet.create({
+  safe:   { flex: 1, backgroundColor: C.bg },
+  header: { borderBottomLeftRadius: 32, borderBottomRightRadius: 32, paddingTop: 40, paddingHorizontal: 24, paddingBottom: 32, overflow: 'hidden' },
+  blobTR: { position: 'absolute', top: -50, right: -50, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(5,196,220,0.08)' },
+  blobBL: { position: 'absolute', bottom: -40, left: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: 'rgba(5,196,220,0.06)' },
+  backBtn: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  backIcon: { fontSize: 22, color: '#fff', lineHeight: 26 },
+  title:    { fontSize: 24, fontFamily: FONT.black, color: '#fff', marginBottom: 4 },
+  subtitle: { fontSize: 13, fontFamily: FONT.regular, color: 'rgba(255,255,255,0.55)' },
+  form:     { padding: 20 },
+  errText:  { fontSize: 11, color: C.error, fontFamily: FONT.regular, marginTop: -10, marginBottom: 8 },
+  forgotRow: { alignItems: 'flex-end', marginTop: -4, marginBottom: 18 },
+  forgotText: { fontSize: 12, fontFamily: FONT.bold, color: C.primary },
+  loginBtn:  { borderRadius: 13, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', shadowColor: '#05C4DC', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 16, elevation: 8 },
+  loginBtnText: { fontSize: 15, fontFamily: FONT.black, color: '#fff', letterSpacing: 0.5 },
+  registerLink: { textAlign: 'center', marginTop: 20, fontSize: 13, fontFamily: FONT.regular, color: C.muted },
 });

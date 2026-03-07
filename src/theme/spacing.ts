@@ -1,8 +1,23 @@
+import { radii } from "./radii";
+
+// Spacing scale (px)
 export const spacing = {
-  xs: 4, sm: 8, md: 12, base: 16,
-  lg: 20, xl: 24, xxl: 32, xxxl: 48,
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 24,
+  xl: 32,
+
+  // ✅ Backward-compatible keys used in screens
+  base: 16,
 };
 
+// ✅ Many screens already import { radius } from "theme/spacing".
+// Keep this alias to avoid red TS errors.
 export const radius = {
-  sm: 6, md: 10, lg: 12, xl: 16, full: 999,
+  sm: radii.sm,
+  md: radii.md,
+  lg: radii.lg,
+  xl: radii.xl,
+  full: radii.pill,
 };

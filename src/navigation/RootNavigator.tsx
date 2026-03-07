@@ -1,35 +1,48 @@
-import React, { useEffect } from "react";
-import { View, ActivityIndicator, StyleSheet } from "react-native";
-import { NavigationContainer } from "@react-navigation/native";
-import { useAppDispatch, useAppSelector } from "../app/hooks";
-import { bootstrapAuth } from "../features/auth/authSlice";
-import { AuthStack } from "./AuthStack";
-import { MainTabs } from "./MainTabs";
-import { SplashScreen } from "../features/auth/screens/SplashScreen";
-import { colors } from "../theme/colors";
+import React, { useEffect, useState } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { AuthStack } from './AuthStack';
+import MainTabs from './MainTabs';
+import SplashScreen from '../features/auth/screens/SplashScreen';
+import { getToken, getUser } from '../storage/secureStorage';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { setSession } from '../features/auth/authSlice';
 
-export default function RootNavigation() {
-  const dispatch = useAppDispatch();
-  const { bootstrapped, token } = useAppSelector((s) => s.auth);
+export default function RootNavigator() {
+  const dispatch  = useAppDispatch();
+  const token     = useAppSelector((s) => s.auth.token);
+  const [bootReady, setBootReady]   = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    dispatch(bootstrapAuth());
+    let alive = true;
+    const bootstrap = async () => {
+      try {
+        const savedToken = await getToken();
+        const savedUser  = await getUser();
+        if (alive && savedToken && savedUser) {
+          dispatch(setSession({ token: savedToken, user: savedUser }));
+        }
+      } finally {
+        if (alive) setBootReady(true);
+      }
+    };
+    bootstrap();
+    return () => { alive = false; };
   }, [dispatch]);
 
-  // Pendant le bootstrap, afficher le splash sans NavigationContainer
-  // pour éviter les conflits de navigation
-  if (!bootstrapped) {
-    return <SplashScreen />;
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSplash(false), 1600);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <NavigationContainer>
-      {token ? (
-        <MainTabs />
-      ) : (
-        // Après bootstrap sans token → Welcome directement (pas Splash)
-        <AuthStack initialRouteName="Welcome" />
-      )}
+      {!bootReady || showSplash
+        ? <SplashScreen navigation={{ replace: () => {} }} />
+        : token
+          ? <MainTabs />
+          : <AuthStack initialRouteName="Welcome" />
+      }
     </NavigationContainer>
   );
 }

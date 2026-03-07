@@ -1,14 +1,312 @@
 {
-  "common": { "save": "حفظ", "logout": "تسجيل الخروج", "retry": "إعادة المحاولة" },
-  "auth": {
+  "common": {
+    "language": "اللغة",
+    "loading": "جارٍ التحميل...",
+    "error": "حدث خطأ ما",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "save": "حفظ",
+    "close": "إغلاق",
+    "back": "رجوع",
+    "next": "التالي",
+    "search": "بحث...",
+    "filter": "تصفية",
+    "reset": "إعادة ضبط",
+    "yes": "نعم",
+    "no": "لا",
+    "optional": "اختياري",
+    "required": "مطلوب",
+    "select": "اختر...",
+    "all": "الكل"
+  },
+
+  "welcome": {
+    "title": "مرحبًا بك في CareUp",
+    "subtitle": "ابحث عن متخصص رعاية صحية منزلية في دقائق.",
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
-    "email": "البريد الإلكتروني",
-    "password": "كلمة المرور",
-    "confirmPassword": "تأكيد كلمة المرور",
-    "successLogin": "تم تسجيل الدخول بنجاح",
-    "wrongCreds": "البريد أو كلمة المرور غير صحيحة",
-    "successRegister": "تم إنشاء الحساب بنجاح"
+    "about": "حول التطبيق",
+    "contact": "اتصل بنا",
+    "cgu": "شروط الاستخدام"
   },
-  "tabs": { "home": "الرئيسية", "demandes": "الطلبات", "new": "جديد", "discussions": "المحادثات", "profile": "الملف" }
+
+  "auth": {
+    "tabs": {
+      "patient": "مريض",
+      "professional": "متخصص"
+    },
+    "login": {
+      "title": "تسجيل الدخول",
+      "subtitle": "ادخل إلى حسابك في CareUp",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "بريدك@مثال.com",
+      "password": "كلمة المرور",
+      "passwordPlaceholder": "••••••••",
+      "forgotPassword": "نسيت كلمة المرور؟",
+      "submit": "تسجيل الدخول",
+      "noAccount": "ليس لديك حساب؟",
+      "registerLink": "إنشاء حساب",
+      "errorInvalid": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+      "errorServer": "خطأ في الخادم، يرجى المحاولة مرة أخرى"
+    },
+    "register": {
+      "title": "إنشاء حساب",
+      "subtitle": "انضم إلى CareUp اليوم",
+      "firstName": "الاسم الأول",
+      "firstNamePlaceholder": "محمد",
+      "lastName": "اللقب",
+      "lastNamePlaceholder": "بن علي",
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "اسمك الكامل...",
+      "dateOfBirth": "تاريخ الميلاد",
+      "phone": "الهاتف",
+      "phonePlaceholder": "9X XXX XXX",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "بريدك@مثال.com",
+      "password": "كلمة المرور",
+      "passwordPlaceholder": "••••••••",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "confirmPasswordPlaceholder": "••••••••",
+      "gender": "الجنس",
+      "male": "ذكر",
+      "female": "أنثى",
+      "governorate": "الولاية",
+      "delegation": "المعتمدية",
+      "profession": "المهنة",
+      "diploma": "الشهادة / الوثيقة",
+      "diplomaUpload": "رفع ملف",
+      "acceptTerms": "أوافق على",
+      "termsLink": "شروط الاستخدام",
+      "submit": "إنشاء حسابي",
+      "hasAccount": "لديك حساب بالفعل؟",
+      "loginLink": "تسجيل الدخول",
+      "successTitle": "تم إنشاء الحساب!",
+      "successMessage": "تم إنشاء حسابك بنجاح.",
+      "errorEmailExists": "هذا البريد الإلكتروني مستخدم بالفعل",
+      "errorServer": "خطأ أثناء إنشاء الحساب"
+    }
+  },
+
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "hello": "مرحبًا",
+    "stats": {
+      "appointments": "المواعيد",
+      "active": "نشط",
+      "completed": "منجز",
+      "notifications": "الإشعارات"
+    },
+    "upcomingTitle": "المواعيد القادمة",
+    "noAppointments": "لا توجد مواعيد قادمة",
+    "actions": {
+      "newRequest": "طلب جديد",
+      "myRequests": "طلباتي",
+      "messages": "الرسائل",
+      "profile": "ملفي الشخصي"
+    },
+    "features": {
+      "homecare": "رعاية منزلية",
+      "direct": "تواصل مباشر",
+      "realtime": "متابعة فورية"
+    }
+  },
+
+  "demandes": {
+    "title": "طلباتي",
+    "new": "إنشاء طلب",
+    "empty": "لا توجد طلبات بعد",
+    "emptyFiltered": "لا توجد نتائج لهذه الفلاتر",
+    "loading": "جارٍ تحميل الطلبات...",
+    "detail": "تفاصيل الطلب",
+    "filters": {
+      "title": "الفلاتر",
+      "status": "الحالة",
+      "urgency": "الأولوية",
+      "serviceType": "نوع الخدمة",
+      "reset": "إعادة ضبط الفلاتر"
+    },
+    "status": {
+      "all": "الكل",
+      "pending": "في الانتظار",
+      "accepted": "مقبول",
+      "in_progress": "جارٍ",
+      "completed": "منجز",
+      "cancelled": "ملغى"
+    },
+    "urgency": {
+      "urgent": "🔴 عاجل",
+      "normal": "🟢 عادي"
+    },
+    "fields": {
+      "service": "الخدمة",
+      "date": "التاريخ المطلوب",
+      "address": "العنوان",
+      "note": "ملاحظة",
+      "professional": "المتخصص",
+      "needs": "الاحتياجات"
+    },
+    "error": "تعذر تحميل الطلبات"
+  },
+
+  "services": {
+    "title": "طلب جديد",
+    "subtitle": "ما نوع الرعاية التي تبحث عنها؟",
+    "form": {
+      "title": "نموذج الطلب",
+      "submit": "إرسال طلبي",
+      "successTitle": "تم إرسال الطلب!",
+      "successMessage": "تم تقديم طلبك بنجاح.",
+      "errorSubmit": "خطأ أثناء إرسال الطلب",
+      "needs": "احتياجات محددة",
+      "needsPlaceholder": "صف طلبك..."
+    },
+    "types": {
+      "nursing": "تمريض",
+      "physiotherapy": "علاج طبيعي",
+      "caregiving": "مرافق مريض",
+      "midwifery": "قابلة"
+    },
+    "error": "تعذر تحميل أنواع الخدمات"
+  },
+
+  "chat": {
+    "title": "المحادثات",
+    "empty": "لا توجد محادثات",
+    "emptySubtitle": "ستظهر هنا تبادلاتك مع المتخصصين",
+    "online": "متصل",
+    "offline": "غير متصل",
+    "unread": "غير مقروء",
+    "inputPlaceholder": "اكتب رسالة...",
+    "send": "إرسال",
+    "today": "اليوم",
+    "yesterday": "أمس"
+  },
+
+  "profile": {
+    "title": "ملفي الشخصي",
+    "tabs": {
+      "info": "👤 المعلومات",
+      "evaluations": "⭐ التقييمات",
+      "claims": "📣 الشكاوى",
+      "history": "📋 السجل"
+    },
+    "info": {
+      "firstName": "الاسم الأول",
+      "lastName": "اللقب",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "governorate": "الولاية",
+      "delegation": "المعتمدية",
+      "gender": "الجنس",
+      "dateOfBirth": "تاريخ الميلاد",
+      "save": "حفظ",
+      "successMessage": "تم تحديث الملف الشخصي"
+    },
+    "evaluations": {
+      "empty": "لا توجد تقييمات بعد",
+      "rating": "التقييم"
+    },
+    "claims": {
+      "empty": "لا توجد شكاوى",
+      "status": {
+        "open": "مفتوحة",
+        "in_progress": "قيد المعالجة",
+        "closed": "مغلقة"
+      }
+    },
+    "history": {
+      "empty": "لا يوجد سجل",
+      "completed": "منجز"
+    },
+    "logout": "تسجيل الخروج",
+    "logoutConfirm": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+    "role": {
+      "patient": "مريض",
+      "professional": "متخصص"
+    }
+  },
+
+  "about": {
+    "title": "حول CareUp",
+    "mission": "مهمتنا",
+    "team": "فريقنا",
+    "version": "الإصدار"
+  },
+
+  "contact": {
+    "title": "اتصل بنا",
+    "subtitle": "نحن هنا لمساعدتك",
+    "name": "الاسم الكامل",
+    "namePlaceholder": "اسمك...",
+    "email": "البريد الإلكتروني",
+    "emailPlaceholder": "بريدك@مثال.com",
+    "subject": "الموضوع",
+    "subjectPlaceholder": "موضوع الرسالة...",
+    "message": "الرسالة",
+    "messagePlaceholder": "رسالتك...",
+    "submit": "إرسال",
+    "successTitle": "تم إرسال الرسالة!",
+    "successMessage": "سنرد عليك في أقرب وقت ممكن.",
+    "error": "خطأ أثناء إرسال الرسالة"
+  },
+
+  "cgu": {
+    "title": "شروط الاستخدام",
+    "sections": {
+      "acceptance": "1. قبول الشروط",
+      "description": "2. وصف الخدمة",
+      "registration": "3. التسجيل وحساب المستخدم",
+      "professionals": "4. تسجيل المتخصصين الصحيين",
+      "usage": "5. استخدام الخدمات",
+      "fees": "6. الرسوم والمدفوعات",
+      "cancellation": "7. الإلغاء والاسترداد",
+      "liability": "8. المسؤوليات",
+      "ip": "9. الملكية الفكرية",
+      "data": "10. البيانات الشخصية",
+      "changes": "11. تعديل الشروط",
+      "law": "12. القانون المطبق والاختصاص القضائي",
+      "contact": "13. الاتصال"
+    }
+  },
+
+  "legal": {
+    "title": "سياسة الخصوصية",
+    "sections": {
+      "intro": "1. المقدمة",
+      "collect": "2. المعلومات التي نجمعها",
+      "use": "3. كيف نستخدم معلوماتك",
+      "sharing": "4. مشاركة المعلومات",
+      "security": "5. أمان البيانات",
+      "rights": "6. حقوقك",
+      "cookies": "7. ملفات تعريف الارتباط والتقنيات المماثلة",
+      "changes": "8. تغييرات على هذه السياسة",
+      "contact": "9. الاتصال"
+    },
+    "rights": {
+      "access": "حق الوصول إلى بياناتك الشخصية",
+      "rectification": "حق تصحيح البيانات غير الدقيقة",
+      "erasure": "حق المحو (حق النسيان)",
+      "limitation": "حق تقييد المعالجة",
+      "portability": "حق نقل البيانات"
+    }
+  },
+
+  "errors": {
+    "network": "لا يوجد اتصال بالإنترنت",
+    "server": "خطأ في الخادم، يرجى المحاولة مرة أخرى",
+    "notFound": "المورد غير موجود",
+    "unauthorized": "انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى",
+    "unknown": "حدث خطأ غير متوقع"
+  },
+
+  "validation": {
+    "required": "هذا الحقل مطلوب",
+    "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة",
+    "phoneInvalid": "رقم الهاتف غير صحيح",
+    "passwordWeak": "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، حرف كبير، حرف صغير ورقم",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين",
+    "termsRequired": "يجب عليك قبول شروط الاستخدام",
+    "dateInvalid": "تاريخ غير صحيح"
+  }
 }

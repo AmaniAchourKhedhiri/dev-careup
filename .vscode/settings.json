@@ -1,3 +1,19 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "disabled",
+    "java.import.gradle.enabled": false,
+    "java.autobuild.enabled": false,
+
+    "cSpell.enabled": false,
+
+    "json.schemaDownload.enable": false,
+
+    "files.watcherExclude": {
+        "**/node_modules/**": true
+    },
+
+    "search.exclude": {
+        "**/node_modules/**": true
+    },
+
+    "java.compile.nullAnalysis.mode": "automatic"
 }

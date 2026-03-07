@@ -7,7 +7,7 @@ import { ErrorState }  from "../../../ui/components/ErrorState";
 import { Card }        from "../../../ui/components/Card";
 import { formatDateShort } from "../../../utils/format";
 import AppButton from "../../../ui/components/AppButton";
-import { colors } from "../../../theme/colors";
+import { C as colors, C } from '../../../theme/colors';
 import { spacing } from "../../../theme/spacing";
 
 const STATUS_FILTERS = ["ALL", "Pending", "Approved", "Completed"] as const;

@@ -1,296 +1,288 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from 'react';
 import {
-  View, Text, TouchableOpacity, ActivityIndicator,
-  Alert, ScrollView, Pressable, StyleSheet,
-} from "react-native";
-import { Controller, useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-// ✅ Import correct : @react-native-documents/picker (v12) — package installé dans package.json
-import {
-  pick,
-  types,
-  isErrorWithCode,
-  errorCodes,
-} from "@react-native-documents/picker";
-import Toast from "react-native-toast-message";
-import type { AnyObjectSchema } from "yup";
-import type { Resolver } from "react-hook-form";
+  View, Text, TouchableOpacity, StyleSheet,
+  SafeAreaView, ScrollView, StatusBar, Alert, ActivityIndicator,
+  Modal, FlatList, TextInput,
+  Image,
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { C, FONT } from '../../../theme/colors';
+import Btn from '../../../ui/components/Btn';
+import AppInput from '../../../ui/components/AppInput';
+import { GOVERNORATES, DELEGATIONS } from '../../../data/tunisiaGeo';
+import { registerPatientApi, registerProApi } from '../authApi';
 
-import { registerPatientSchema, registerProSchema } from "../validators";
-import { registerPatientApi, registerProApi } from "../authApi";
-import AppInput from "../../../ui/components/AppInput";
-import { GOVERNORATES, getDelegationsByGovernorate } from "../../../data/tunisiaGeo";
-import { colors } from "../../../theme/colors";
-import { spacing, radius } from "../../../theme/spacing";
-import { typography } from "../../../theme/typography";
+type Props = NativeStackScreenProps<any, 'Register'>;
 
-type Mode = "patient" | "professional";
+const PROFESSIONS = ['Infirmier(ère)', 'Kinésithérapeute', 'Aide-soignant(e)', 'Sage-femme'];
 
-type RegisterFormData = {
-  date_of_birth: string;
-  phone: string;
-  email: string;
-  password: string;
-  password_confirmation: string;
-  gender: "MALE" | "FEMALE";
-  governorate: string;
-  delegation: string;
-  acceptTerms: boolean;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  profession: string;
-};
-
-type DiplomaFile = { uri: string; name: string; type: string };
-
-export function RegisterScreen({ navigation }: any) {
-  const [mode, setMode] = useState<Mode>("patient");
-  const [diplomaFile, setDiplomaFile] = useState<DiplomaFile | null>(null);
-
-  const schema = useMemo(
-    (): AnyObjectSchema =>
-      mode === "patient"
-        ? (registerPatientSchema as AnyObjectSchema)
-        : (registerProSchema as AnyObjectSchema),
-    [mode]
-  );
-
-  const resolver = yupResolver(schema) as unknown as Resolver<RegisterFormData>;
-
-  const {
-    control, handleSubmit, reset, setValue, watch,
-    formState: { errors, isSubmitting },
-  } = useForm<RegisterFormData>({
-    resolver,
-    defaultValues: {
-      date_of_birth: "", phone: "", email: "",
-      password: "", password_confirmation: "",
-      gender: "MALE", governorate: "", delegation: "",
-      acceptTerms: false, firstName: "", lastName: "",
-      fullName: "", profession: "",
-    },
-  });
-
-  const switchMode = (m: Mode) => { setMode(m); setDiplomaFile(null); reset(); };
-
-  // ✅ API corrigée pour @react-native-documents/picker v12
-  const pickDiploma = async () => {
-    try {
-      const results = await pick({
-        type: [types.pdf, types.images],
-        allowMultiSelection: false,
-      });
-      const file = results[0];
-      if (file) {
-        setDiplomaFile({
-          uri:  file.uri,
-          name: file.name ?? "diploma",
-          type: file.type ?? "application/octet-stream",
-        });
-      }
-    } catch (e: any) {
-      // Annulation par l'utilisateur → on ignore silencieusement
-      if (isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED) return;
-      Alert.alert("Erreur", "Impossible de sélectionner le fichier.");
-    }
-  };
-
-  const onSubmit = async (v: RegisterFormData) => {
-    try {
-      if (mode === "patient") {
-        await registerPatientApi({
-          firstName: v.firstName, lastName: v.lastName,
-          date_of_birth: v.date_of_birth, phone: v.phone,
-          email: v.email, password: v.password,
-          password_confirmation: v.password_confirmation,
-          gender: v.gender, governorate: v.governorate, delegation: v.delegation,
-        });
-        Toast.show({ type: "success", text1: "Inscription réussie !" });
-        navigation.navigate("Login");
-        return;
-      }
-      if (!diplomaFile) { Alert.alert("Erreur", "Le diplôme est requis."); return; }
-      await registerProApi({
-        fullName: v.fullName, profession: v.profession, diplomaFile,
-        date_of_birth: v.date_of_birth, phone: v.phone,
-        email: v.email, password: v.password,
-        password_confirmation: v.password_confirmation,
-        gender: v.gender, governorate: v.governorate, delegation: v.delegation,
-      });
-      Toast.show({ type: "success", text1: "Inscription réussie !" });
-      navigation.navigate("Login");
-    } catch (e: any) {
-      const msg = e?.response?.data?.message || e?.message || "Erreur lors de l'inscription";
-      Alert.alert("Erreur", String(msg));
-    }
-  };
-
-  const gender      = watch("gender");
-  const acceptTerms = watch("acceptTerms");
-  const governorate = watch("governorate");
-  const delegations = getDelegationsByGovernorate(governorate);
-
-  const Field = ({ name, label, secureTextEntry, keyboardType }: {
-    name: keyof RegisterFormData; label: string; secureTextEntry?: boolean; keyboardType?: any;
-  }) => (
-    <Controller
-      control={control}
-      name={name as any}
-      render={({ field: { onChange, value } }) => (
-        <AppInput
-          label={label}
-          value={String(value ?? "")}
-          onChangeText={onChange}
-          secureTextEntry={secureTextEntry}
-          keyboardType={keyboardType}
-          error={String(errors[name]?.message ?? "")}
-        />
-      )}
-    />
-  );
-
+function SelectModal({
+  visible, title, items, onSelect, onClose,
+}: { visible: boolean; title: string; items: { id: string; name: string }[]; onSelect: (item: { id: string; name: string }) => void; onClose: () => void }) {
+  const [q, setQ] = useState('');
+  const filtered = items.filter(i => i.name.toLowerCase().includes(q.toLowerCase()));
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Inscription</Text>
-
-      {/* Tabs */}
-      <View style={styles.tabs}>
-        {(["patient", "professional"] as Mode[]).map((m) => (
-          <TouchableOpacity key={m} onPress={() => switchMode(m)}
-            style={[styles.tab, mode === m && styles.tabActive]}>
-            <Text style={[styles.tabText, mode === m && styles.tabTextActive]}>
-              {m === "patient" ? "Patient" : "Professionnel"}
-            </Text>
-          </TouchableOpacity>
-        ))}
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <TouchableOpacity style={sm.overlay} onPress={onClose} activeOpacity={1} />
+      <View style={sm.sheet}>
+        <Text style={sm.title}>{title}</Text>
+        <TextInput value={q} onChangeText={setQ} placeholder="Rechercher..." style={sm.search} placeholderTextColor={C.muted} />
+        <FlatList
+          data={filtered} keyExtractor={i => i.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity style={sm.item} onPress={() => { onSelect(item); onClose(); }}>
+              <Text style={sm.itemText}>{item.name}</Text>
+            </TouchableOpacity>
+          )}
+          style={{ maxHeight: 300 }}
+        />
       </View>
-
-      {mode === "patient" ? (
-        <>
-          <Field name="firstName" label="Prénom" />
-          <Field name="lastName"  label="Nom" />
-        </>
-      ) : (
-        <>
-          <Field name="fullName"  label="Nom complet" />
-          <Field name="profession" label="Profession (ex: Infirmier)" />
-        </>
-      )}
-
-      <Field name="date_of_birth" label="Date de naissance (YYYY-MM-DD)" />
-      <Field name="phone"         label="Téléphone" keyboardType="phone-pad" />
-      <Field name="email"         label="Email" keyboardType="email-address" />
-      <Field name="password"      label="Mot de passe" secureTextEntry />
-      <Field name="password_confirmation" label="Confirmer mot de passe" secureTextEntry />
-
-      {/* Gouvernorat */}
-      <View style={{ marginBottom: spacing.md }}>
-        <Text style={styles.fieldLabel}>Gouvernorat</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6 }}>
-          {GOVERNORATES.map((g) => (
-            <Pressable key={g.id} onPress={() => { setValue("governorate", g.id, { shouldValidate: true }); setValue("delegation", ""); }}
-              style={[styles.chip, governorate === g.id && styles.chipActive]}>
-              <Text style={[styles.chipText, governorate === g.id && styles.chipTextActive]}>{g.name}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-        {!!errors.governorate?.message && <Text style={styles.err}>{String(errors.governorate.message)}</Text>}
-      </View>
-
-      {/* Délégation */}
-      {governorate ? (
-        <View style={{ marginBottom: spacing.md }}>
-          <Text style={styles.fieldLabel}>Délégation</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6 }}>
-            {delegations.map((d) => {
-              const sel = watch("delegation") === d.id;
-              return (
-                <Pressable key={d.id} onPress={() => setValue("delegation", d.id, { shouldValidate: true })}
-                  style={[styles.chip, sel && styles.chipActive]}>
-                  <Text style={[styles.chipText, sel && styles.chipTextActive]}>{d.name}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-          {!!errors.delegation?.message && <Text style={styles.err}>{String(errors.delegation.message)}</Text>}
-        </View>
-      ) : null}
-
-      {/* Genre */}
-      <View style={{ marginBottom: spacing.md }}>
-        <Text style={styles.fieldLabel}>Genre</Text>
-        <View style={{ flexDirection: "row", gap: 12, marginTop: 8 }}>
-          {(["MALE", "FEMALE"] as const).map((g) => (
-            <Pressable key={g} onPress={() => setValue("gender", g, { shouldValidate: true })}
-              style={[styles.genderBtn, gender === g && styles.genderBtnActive]}>
-              <Text style={[styles.genderText, gender === g && styles.genderTextActive]}>
-                {g === "MALE" ? "Masculin" : "Féminin"}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        {!!errors.gender?.message && <Text style={styles.err}>{String(errors.gender.message)}</Text>}
-      </View>
-
-      {/* Diplôme */}
-      {mode === "professional" && (
-        <View style={{ marginBottom: spacing.md }}>
-          <TouchableOpacity onPress={pickDiploma} style={styles.uploadBtn}>
-            <Text style={{ fontWeight: "700" }}>{diplomaFile ? "Changer le diplôme" : "📎 Choisir le diplôme"}</Text>
-          </TouchableOpacity>
-          {diplomaFile && <Text style={{ marginTop: 6 }}>✅ {diplomaFile.name}</Text>}
-        </View>
-      )}
-
-      {/* CGU */}
-      <Pressable onPress={() => setValue("acceptTerms", !acceptTerms, { shouldValidate: true })}
-        style={{ flexDirection: "row", alignItems: "center", marginBottom: spacing.md, gap: 10 }}>
-        <View style={[styles.checkbox, acceptTerms && styles.checkboxChecked]}>
-          {acceptTerms && <View style={styles.checkMark} />}
-        </View>
-        <Text>J'accepte les{" "}
-          <Text style={{ color: colors.blue, textDecorationLine: "underline" }}
-            onPress={() => navigation.navigate("Cgu")}>CGU</Text>
-        </Text>
-      </Pressable>
-      {!!errors.acceptTerms?.message && <Text style={styles.err}>{String(errors.acceptTerms.message)}</Text>}
-
-      {/* Soumettre */}
-      <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSubmitting}
-        style={[styles.submitBtn, isSubmitting && { opacity: 0.7 }]}>
-        {isSubmitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitText}>S'INSCRIRE</Text>}
-      </TouchableOpacity>
-
-      <View style={{ height: 40 }} />
-    </ScrollView>
+    </Modal>
   );
 }
 
-export default RegisterScreen;
+export default function RegisterScreen({ navigation }: Props) {
+  const [tab, setTab] = useState<'patient' | 'pro'>('patient');
+  const [loading, setLoading] = useState(false);
 
-const styles = StyleSheet.create({
-  container:      { flexGrow: 1, padding: spacing.lg },
-  title:          { ...typography.h1, color: colors.navy, marginBottom: spacing.xl, textAlign: "center" },
-  tabs:           { flexDirection: "row", gap: 10, marginBottom: spacing.lg },
-  tab:            { flex: 1, padding: 12, borderRadius: radius.lg, backgroundColor: "#eee", alignItems: "center" },
-  tabActive:      { backgroundColor: colors.navy },
-  tabText:        { fontWeight: "700", color: "#111" },
-  tabTextActive:  { color: "#fff" },
-  fieldLabel:     { ...typography.label, color: colors.navy },
-  chip:           { paddingVertical: 8, paddingHorizontal: 14, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, marginRight: 8, backgroundColor: colors.white },
-  chipActive:     { backgroundColor: colors.navy, borderColor: colors.navy },
-  chipText:       { fontSize: 13, color: "#444" },
-  chipTextActive: { color: "#fff" },
-  genderBtn:      { paddingVertical: 10, paddingHorizontal: 20, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  genderBtnActive:{ backgroundColor: colors.navy, borderColor: colors.navy },
-  genderText:     { fontWeight: "700", color: "#111" },
-  genderTextActive: { color: "#fff" },
-  uploadBtn:      { backgroundColor: "#eee", padding: 14, borderRadius: radius.md, alignItems: "center" },
-  checkbox:       { width: 22, height: 22, borderWidth: 1.5, borderRadius: 5, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
-  checkboxChecked:{ backgroundColor: colors.navy, borderColor: colors.navy },
-  checkMark:      { width: 12, height: 12, backgroundColor: "#fff", borderRadius: 2 },
-  err:            { ...typography.caption, color: "#D9534F", marginTop: 4 },
-  submitBtn:      { backgroundColor: colors.navy, padding: 15, borderRadius: radius.lg, alignItems: "center", marginTop: spacing.md },
-  submitText:     { ...typography.button, color: "#fff" },
+  // Shared
+  const [phone,     setPhone]    = useState('');
+  const [email,     setEmail]    = useState('');
+  const [pass,      setPass]     = useState('');
+  const [confirm,   setConfirm]  = useState('');
+  const [dob,       setDob]      = useState('');
+  const [gender,    setGender]   = useState<'MALE'|'FEMALE'|''>('');
+  const [gov,       setGov]      = useState<{ id: string; name: string } | null>(null);
+  const [del,       setDel]      = useState<{ id: string; name: string } | null>(null);
+  const [accepted,  setAccepted] = useState(false);
+
+  // Patient only
+  const [prenom, setPrenom] = useState('');
+  const [nom,    setNom]    = useState('');
+
+  // Pro only
+  const [fullName,   setFullName]   = useState('');
+  const [profession, setProfession] = useState<{ id: string; name: string } | null>(null);
+
+  // Modal states
+  const [showGov,  setShowGov]  = useState(false);
+  const [showDel,  setShowDel]  = useState(false);
+  const [showProf, setShowProf] = useState(false);
+
+  const delegations = gov ? DELEGATIONS.filter(d => d.governorateId === gov.id) : [];
+
+  const handleRegister = async () => {
+    if (!accepted) { Alert.alert('CGU', "Vous devez accepter les conditions d'utilisation"); return; }
+    if (pass !== confirm) { Alert.alert('Erreur', 'Les mots de passe ne correspondent pas'); return; }
+    if (!gov || !del) { Alert.alert('Erreur', 'Gouvernorat et délégation requis'); return; }
+
+    const common = {
+      date_of_birth: dob, phone, email,
+      password: pass, password_confirmation: confirm,
+      gender: gender as 'MALE' | 'FEMALE',
+      governorate: gov.name, delegation: del.name,
+    };
+
+    setLoading(true);
+    try {
+      if (tab === 'patient') {
+        await registerPatientApi({ ...common, firstName: prenom, lastName: nom });
+      } else {
+        if (!profession) { Alert.alert('Erreur', 'La profession est requise'); setLoading(false); return; }
+        await registerProApi({
+          ...common, fullName,
+          profession: profession.name,
+          diplomaFile: { uri: '', name: '', type: '' }, // placeholder — implement file picker
+        });
+      }
+      Alert.alert('Succès', 'Inscription réussie ! Vous pouvez vous connecter.');
+      navigation.navigate('Login');
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || 'Erreur lors de l\'inscription';
+      Alert.alert('Erreur', msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={s.safe}>
+      <StatusBar barStyle="light-content" backgroundColor="#001551" />
+
+      <LinearGradient colors={C.gradNavy} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={s.header}>
+        <View style={s.blob} />
+        <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
+          <Text style={s.backIcon}>‹</Text>
+        </TouchableOpacity>
+       <View style={{ marginBottom: 14 }}>
+  <Image
+    source={require("../../../../assets/logo/logo-2.png")}
+    style={{ width: 120, height: 38, resizeMode: "contain" }}
+  />
+</View>
+        <Text style={s.title}>Inscription</Text>
+        
+      </LinearGradient>
+
+      {/* Onglets Patient / Pro */}
+      <View style={s.tabBar}>
+        <View style={s.tabSwitch}>
+          {([['patient', '🧑‍⚕️ Patient'], ['pro', '🩺 Professionnel']] as const).map(([id, label]) => (
+            <TouchableOpacity key={id} onPress={() => setTab(id)} style={[s.tabBtn, tab === id && s.tabBtnActive]}>
+              <Text style={[s.tabText, tab === id && s.tabTextActive]}>{label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.form}>
+
+        {tab === 'patient' ? (
+          <View style={s.row2}>
+            <View style={{ flex: 1 }}>
+              <AppInput label="Prénom" placeholder="Jean" value={prenom} onChangeText={setPrenom} required />
+            </View>
+            <View style={{ width: 10 }} />
+            <View style={{ flex: 1 }}>
+              <AppInput label="Nom" placeholder="Dupont" value={nom} onChangeText={setNom} required />
+            </View>
+          </View>
+        ) : (
+          <AppInput label="Nom complet" placeholder="Jean Dupont" value={fullName} onChangeText={setFullName} required />
+        )}
+
+        <AppInput label="Date de naissance" icon="📅" placeholder="YYYY-MM-DD" value={dob} onChangeText={setDob} required />
+        <AppInput label="Téléphone" icon="📱" keyboardType="phone-pad" placeholder="9X XXX XXX" value={phone} onChangeText={setPhone} required />
+        <AppInput label="Email" icon="✉️" keyboardType="email-address" placeholder="email@exemple.com" value={email} onChangeText={setEmail} autoCapitalize="none" required />
+
+        <View style={s.row2}>
+          <View style={{ flex: 1 }}>
+            <AppInput label="Mot de passe" placeholder="••••••••" value={pass} onChangeText={setPass} password required />
+          </View>
+          <View style={{ width: 10 }} />
+          <View style={{ flex: 1 }}>
+            <AppInput label="Confirmer" placeholder="••••••••" value={confirm} onChangeText={setConfirm} password required />
+          </View>
+        </View>
+
+        {/* Genre */}
+        <View style={s.fieldBlock}>
+          <Text style={s.fieldLabel}>Genre <Text style={{ color: C.error }}>*</Text></Text>
+          <View style={s.row2}>
+            {(['MALE', 'FEMALE'] as const).map(g => (
+              <TouchableOpacity key={g} style={[s.genderBtn, gender === g && s.genderBtnActive]} onPress={() => setGender(g)}>
+                <Text style={[s.genderText, gender === g && s.genderTextActive]}>
+                  {g === 'MALE' ? '👨 Masculin' : '👩 Féminin'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Gouvernorat */}
+        <View style={s.fieldBlock}>
+          <Text style={s.fieldLabel}>Gouvernorat <Text style={{ color: C.error }}>*</Text></Text>
+          <TouchableOpacity style={s.selectBtn} onPress={() => setShowGov(true)}>
+            <Text style={gov ? s.selectValue : s.selectPlaceholder}>{gov ? gov.name : 'Sélectionner...'}</Text>
+            <Text style={{ color: C.muted }}>▾</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Délégation */}
+        <View style={s.fieldBlock}>
+          <Text style={s.fieldLabel}>Délégation <Text style={{ color: C.error }}>*</Text></Text>
+          <TouchableOpacity style={[s.selectBtn, !gov && { opacity: 0.5 }]} onPress={() => gov && setShowDel(true)} disabled={!gov}>
+            <Text style={del ? s.selectValue : s.selectPlaceholder}>{del ? del.name : 'Sélectionner...'}</Text>
+            <Text style={{ color: C.muted }}>▾</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Profession (Pro only) */}
+        {tab === 'pro' && (
+          <View style={s.fieldBlock}>
+            <Text style={s.fieldLabel}>Profession <Text style={{ color: C.error }}>*</Text></Text>
+            <TouchableOpacity style={s.selectBtn} onPress={() => setShowProf(true)}>
+              <Text style={profession ? s.selectValue : s.selectPlaceholder}>{profession ? profession.name : 'Sélectionner...'}</Text>
+              <Text style={{ color: C.muted }}>▾</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* CGU */}
+        <TouchableOpacity style={s.checkRow} onPress={() => setAccepted(v => !v)} activeOpacity={0.7}>
+          <View style={[s.checkbox, accepted && s.checkboxChecked]}>
+            {accepted && <Text style={{ color: '#fff', fontSize: 10 }}>✓</Text>}
+          </View>
+          <Text style={s.checkText}>
+            J'accepte les{' '}
+            <Text style={{ color: C.primary, fontFamily: FONT.bold }} onPress={() => navigation.navigate('Cgu')}>
+              conditions d'utilisation
+            </Text>
+            {' '}et la{' '}
+            <Text style={{ color: C.primary, fontFamily: FONT.bold }} onPress={() => navigation.navigate('Legal')}>
+              politique de confidentialité
+            </Text>
+          </Text>
+        </TouchableOpacity>
+
+        <Btn variant="primary" size="lg" full icon={loading ? undefined : '✓'} onPress={handleRegister} loading={loading} disabled={loading}>
+          {loading ? 'Inscription...' : 'CRÉER MON COMPTE'}
+        </Btn>
+
+        <Text style={s.loginLink}>
+          Déjà un compte ?{' '}
+          <Text style={{ color: C.primary, fontFamily: FONT.extraBold }} onPress={() => navigation.navigate('Login')}>
+            Se connecter
+          </Text>
+        </Text>
+      </ScrollView>
+
+      {/* Modals */}
+      <SelectModal visible={showGov} title="Gouvernorat" items={GOVERNORATES} onSelect={item => { setGov(item); setDel(null); }} onClose={() => setShowGov(false)} />
+      <SelectModal visible={showDel} title="Délégation" items={delegations} onSelect={setDel} onClose={() => setShowDel(false)} />
+      <SelectModal visible={showProf} title="Profession" items={PROFESSIONS.map(p => ({ id: p, name: p }))} onSelect={setProfession} onClose={() => setShowProf(false)} />
+    </SafeAreaView>
+  );
+}
+
+const sm = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet:   { backgroundColor: C.white, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, position: 'absolute', bottom: 0, left: 0, right: 0 },
+  title:   { fontSize: 16, fontFamily: FONT.black, color: C.secondary, marginBottom: 12 },
+  search:  { backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.border, borderRadius: 11, paddingHorizontal: 14, paddingVertical: 9, marginBottom: 8, fontSize: 13, fontFamily: FONT.regular, color: C.text },
+  item:    { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
+  itemText:{ fontSize: 14, fontFamily: FONT.regular, color: C.text },
+});
+
+const s = StyleSheet.create({
+  safe:   { flex: 1, backgroundColor: C.bg },
+  header: { borderBottomLeftRadius: 32, borderBottomRightRadius: 32, paddingTop: 40, paddingHorizontal: 24, paddingBottom: 28, overflow: 'hidden' },
+  blob:   { position: 'absolute', top: -50, right: -50, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(5,196,220,0.08)' },
+  backBtn: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  backIcon: { fontSize: 22, color: '#fff', lineHeight: 26 },
+  title:    { fontSize: 24, fontFamily: FONT.black, color: '#fff', marginBottom: 4 },
+  subtitle: { fontSize: 13, fontFamily: FONT.regular, color: 'rgba(255,255,255,0.55)' },
+  tabBar:   { backgroundColor: C.white, paddingHorizontal: 16, paddingTop: 12, borderBottomWidth: 1, borderBottomColor: C.border },
+  tabSwitch:{ flexDirection: 'row', backgroundColor: C.bgMuted, borderRadius: 12, padding: 3, gap: 3, marginBottom: 0 },
+  tabBtn:   { flex: 1, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
+  tabBtnActive: { backgroundColor: C.primary },
+  tabText:      { fontSize: 12, fontFamily: FONT.extraBold, color: C.muted },
+  tabTextActive:{ color: '#fff' },
+  form: { padding: 18, paddingBottom: 30 },
+  row2: { flexDirection: 'row', marginBottom: 0 },
+  fieldBlock: { marginBottom: 16 },
+  fieldLabel: { fontSize: 11, fontFamily: FONT.bold, color: C.textMed, marginBottom: 5, textTransform: 'uppercase' },
+  genderBtn:      { flex: 1, paddingVertical: 11, borderRadius: 11, borderWidth: 1.5, borderColor: C.border, alignItems: 'center', marginHorizontal: 4, backgroundColor: C.white },
+  genderBtnActive:{ backgroundColor: C.primary, borderColor: C.primary },
+  genderText:     { fontSize: 13, fontFamily: FONT.bold, color: C.textMed },
+  genderTextActive:{ color: '#fff' },
+  selectBtn:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.white, borderWidth: 1.5, borderColor: C.border, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 12 },
+  selectValue: { fontSize: 13, fontFamily: FONT.regular, color: C.text },
+  selectPlaceholder: { fontSize: 13, fontFamily: FONT.regular, color: C.muted },
+  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.bgMuted, borderRadius: 12, padding: 12, marginBottom: 20 },
+  checkbox: { width: 18, height: 18, borderRadius: 5, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', marginTop: 1, flexShrink: 0 },
+  checkboxChecked: { backgroundColor: C.primary, borderColor: C.primary },
+  checkText: { flex: 1, fontSize: 12, fontFamily: FONT.regular, color: C.textMed, lineHeight: 18 },
+  loginLink: { textAlign: 'center', fontSize: 12, fontFamily: FONT.regular, color: C.muted, marginTop: 14 },
 });

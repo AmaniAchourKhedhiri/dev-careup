@@ -1,42 +1,120 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, TextInputProps, TouchableOpacity, StyleSheet } from "react-native";
-import { colors } from "../../theme/colors";
-import { spacing, radius } from "../../theme/spacing";
-import { typography } from "../../theme/typography";
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  TextInputProps,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
+import { C, FONT } from '../../theme/colors';
 
-type Props = TextInputProps & { label: string; error?: string; required?: boolean };
 
-export default function AppInput({ label, error, required, secureTextEntry, ...props }: Props) {
-  const [hidden, setHidden] = useState(secureTextEntry ?? false);
+// ─── Types ─────────────────────────────────────────
+interface AppInputProps extends TextInputProps {
+  label?: string;
+  icon?: string;
+  required?: boolean;
+  password?: boolean;
+  style?: StyleProp<ViewStyle>;
+}
+
+// ─── Composant ─────────────────────────────────────
+const AppInput: React.FC<AppInputProps> = ({
+  label,
+  placeholder,
+  icon,
+  value,
+  onChangeText,
+  required = false,
+  password = false,
+  keyboardType,
+  multiline = false,
+  numberOfLines,
+  style,
+  ...rest
+}) => {
+  const [visible, setVisible] = useState(!password);
+
   return (
-    <View style={styles.wrapper}>
-      <Text style={styles.label}>
-        {label}{required && <Text style={{ color: "red" }}> *</Text>}
-      </Text>
-      <View style={[styles.row, error ? styles.inputError : styles.inputNormal]}>
+    <View style={[s.wrapper, style]}>
+      {label && (
+        <Text style={s.label}>
+          {label}
+          {required && <Text style={{ color: C.error }}> *</Text>}
+        </Text>
+      )}
+
+      <View style={s.row}>
+        {icon && <Text style={s.icon}>{icon}</Text>}
+
         <TextInput
-          {...props}
-          secureTextEntry={hidden}
-          style={styles.input}
-          placeholderTextColor={colors.textMuted}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={C.muted}
+          secureTextEntry={!visible}
+          keyboardType={keyboardType}
+          multiline={multiline}
+          numberOfLines={numberOfLines}
+          style={[
+            s.input,
+            icon && { paddingLeft: 42 },
+            password && { paddingRight: 44 },
+            multiline && {
+              height: numberOfLines ? numberOfLines * 40 : 100,
+              textAlignVertical: 'top',
+            },
+          ]}
+          {...rest}
         />
-        {secureTextEntry && (
-          <TouchableOpacity onPress={() => setHidden(h => !h)} style={{ padding: spacing.xs }}>
-            <Text style={{ color: colors.textMuted }}>{hidden ? "👁" : "🙈"}</Text>
+
+        {password && (
+          <TouchableOpacity style={s.eye} onPress={() => setVisible(v => !v)}>
+            <Text style={{ fontSize: 16 }}>{visible ? '👁️' : '🙈'}</Text>
           </TouchableOpacity>
         )}
       </View>
-      {!!error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  wrapper: { marginBottom: spacing.md },
-  label:   { ...typography.label, color: colors.navy, marginBottom: spacing.xs },
-  row:     { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderRadius: radius.md, backgroundColor: colors.white, paddingHorizontal: spacing.md },
-  inputNormal: { borderColor: colors.border },
-  inputError:  { borderColor: "#D9534F" },
-  input:   { flex: 1, paddingVertical: spacing.md, ...typography.body, color: "#111" },
-  error:   { ...typography.caption, color: "#D9534F", marginTop: 4 },
+export default AppInput;
+
+// ─── Styles ───────────────────────────────────────
+const s = StyleSheet.create({
+  wrapper: { marginBottom: 16 },
+  label: {
+    fontSize: 11,
+    fontFamily: FONT.bold,
+    color: C.textMed,
+    marginBottom: 5,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+  },
+  row: { position: 'relative', justifyContent: 'center' },
+  icon: {
+    position: 'absolute',
+    left: 13,
+    zIndex: 1,
+    fontSize: 15,
+  },
+  input: {
+    backgroundColor: C.white,
+    borderWidth: 1.5,
+    borderColor: C.border,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    fontSize: 13,
+    fontFamily: FONT.regular,
+    color: C.text,
+  },
+  eye: {
+    position: 'absolute',
+    right: 13,
+    zIndex: 1,
+  },
 });

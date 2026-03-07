@@ -1,6 +1,6 @@
 import axios from "axios";
 import { API } from "./endpoints";
-import { getToken } from "../storage/secureStorage";
+import { clearAuth, getToken } from "../storage/secureStorage";
 import { store } from "../app/store";
 import { logout } from "../features/auth/authSlice";
 
@@ -25,6 +25,8 @@ api.interceptors.response.use(
   (res) => res,
   async (err) => {
     if (err?.response?.status === 401) {
+      // ✅ session expirée => clear secure storage + redux
+      await clearAuth();
       store.dispatch(logout());
     }
 

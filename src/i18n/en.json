@@ -1,14 +1,312 @@
 {
-  "common": { "save": "Save", "logout": "Logout", "retry": "Retry" },
-  "auth": {
-    "login": "Login",
-    "register": "Register",
-    "email": "Email",
-    "password": "Password",
-    "confirmPassword": "Confirm password",
-    "successLogin": "Login successful",
-    "wrongCreds": "Invalid email or password",
-    "successRegister": "Registration successful"
+  "common": {
+    "language": "Language",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "search": "Search...",
+    "filter": "Filter",
+    "reset": "Reset",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "Optional",
+    "required": "Required",
+    "select": "Select...",
+    "all": "All"
   },
-  "tabs": { "home": "Home", "demandes": "Requests", "new": "New", "discussions": "Chats", "profile": "Profile" }
+
+  "welcome": {
+    "title": "Welcome to CareUp",
+    "subtitle": "Find a home healthcare professional in minutes.",
+    "login": "Sign in",
+    "register": "Register",
+    "about": "About",
+    "contact": "Contact",
+    "cgu": "Terms"
+  },
+
+  "auth": {
+    "tabs": {
+      "patient": "Patient",
+      "professional": "Professional"
+    },
+    "login": {
+      "title": "Sign In",
+      "subtitle": "Access your CareUp account",
+      "email": "Email",
+      "emailPlaceholder": "your@email.com",
+      "password": "Password",
+      "passwordPlaceholder": "••••••••",
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign in",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Create account",
+      "errorInvalid": "Invalid email or password",
+      "errorServer": "Server error, please try again"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join CareUp today",
+      "firstName": "First Name",
+      "firstNamePlaceholder": "John",
+      "lastName": "Last Name",
+      "lastNamePlaceholder": "Doe",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Your name...",
+      "dateOfBirth": "Date of Birth",
+      "phone": "Phone",
+      "phonePlaceholder": "9X XXX XXX",
+      "email": "Email",
+      "emailPlaceholder": "email@example.com",
+      "password": "Password",
+      "passwordPlaceholder": "••••••••",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "••••••••",
+      "gender": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "governorate": "Governorate",
+      "delegation": "Delegation",
+      "profession": "Profession",
+      "diploma": "Diploma / Certificate",
+      "diplomaUpload": "Upload file",
+      "acceptTerms": "I accept the",
+      "termsLink": "terms of use",
+      "submit": "Create my account",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "successTitle": "Account created!",
+      "successMessage": "Your account has been successfully created.",
+      "errorEmailExists": "This email is already in use",
+      "errorServer": "Error creating account"
+    }
+  },
+
+  "dashboard": {
+    "title": "Dashboard",
+    "hello": "Hello",
+    "stats": {
+      "appointments": "Appointments",
+      "active": "Active",
+      "completed": "Completed",
+      "notifications": "Notifications"
+    },
+    "upcomingTitle": "Upcoming appointments",
+    "noAppointments": "No upcoming appointments",
+    "actions": {
+      "newRequest": "New request",
+      "myRequests": "My requests",
+      "messages": "Messages",
+      "profile": "My profile"
+    },
+    "features": {
+      "homecare": "Home care",
+      "direct": "Direct communication",
+      "realtime": "Real-time tracking"
+    }
+  },
+
+  "demandes": {
+    "title": "My Requests",
+    "new": "Create a request",
+    "empty": "No requests yet",
+    "emptyFiltered": "No results for these filters",
+    "loading": "Loading requests...",
+    "detail": "Request detail",
+    "filters": {
+      "title": "Filters",
+      "status": "Status",
+      "urgency": "Urgency",
+      "serviceType": "Service type",
+      "reset": "Reset filters"
+    },
+    "status": {
+      "all": "All",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "urgency": {
+      "urgent": "🔴 Urgent",
+      "normal": "🟢 Normal"
+    },
+    "fields": {
+      "service": "Service",
+      "date": "Requested date",
+      "address": "Address",
+      "note": "Note",
+      "professional": "Professional",
+      "needs": "Needs"
+    },
+    "error": "Unable to load requests"
+  },
+
+  "services": {
+    "title": "New Request",
+    "subtitle": "What type of care are you looking for?",
+    "form": {
+      "title": "Request Form",
+      "submit": "Submit my request",
+      "successTitle": "Request submitted!",
+      "successMessage": "Your request has been successfully submitted.",
+      "errorSubmit": "Error submitting request",
+      "needs": "Specific needs",
+      "needsPlaceholder": "Describe your request..."
+    },
+    "types": {
+      "nursing": "Nursing Care",
+      "physiotherapy": "Physiotherapy",
+      "caregiving": "Caregiving",
+      "midwifery": "Midwifery"
+    },
+    "error": "Unable to load service types"
+  },
+
+  "chat": {
+    "title": "Conversations",
+    "empty": "No conversations",
+    "emptySubtitle": "Your exchanges with professionals will appear here",
+    "online": "Online",
+    "offline": "Offline",
+    "unread": "unread",
+    "inputPlaceholder": "Write a message...",
+    "send": "Send",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+
+  "profile": {
+    "title": "My Profile",
+    "tabs": {
+      "info": "👤 Info",
+      "evaluations": "⭐ Reviews",
+      "claims": "📣 Claims",
+      "history": "📋 History"
+    },
+    "info": {
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "phone": "Phone",
+      "governorate": "Governorate",
+      "delegation": "Delegation",
+      "gender": "Gender",
+      "dateOfBirth": "Date of Birth",
+      "save": "Save",
+      "successMessage": "Profile updated"
+    },
+    "evaluations": {
+      "empty": "No reviews received",
+      "rating": "Rating"
+    },
+    "claims": {
+      "empty": "No claims",
+      "status": {
+        "open": "Open",
+        "in_progress": "Processing",
+        "closed": "Closed"
+      }
+    },
+    "history": {
+      "empty": "No history",
+      "completed": "Completed"
+    },
+    "logout": "Sign out",
+    "logoutConfirm": "Are you sure you want to sign out?",
+    "role": {
+      "patient": "Patient",
+      "professional": "Professional"
+    }
+  },
+
+  "about": {
+    "title": "About CareUp",
+    "mission": "Our mission",
+    "team": "Our team",
+    "version": "Version"
+  },
+
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "We're here to help",
+    "name": "Full Name",
+    "namePlaceholder": "Your name...",
+    "email": "Email",
+    "emailPlaceholder": "your@email.com",
+    "subject": "Subject",
+    "subjectPlaceholder": "Message subject...",
+    "message": "Message",
+    "messagePlaceholder": "Your message...",
+    "submit": "Send",
+    "successTitle": "Message sent!",
+    "successMessage": "We will get back to you as soon as possible.",
+    "error": "Error sending message"
+  },
+
+  "cgu": {
+    "title": "Terms and Conditions",
+    "sections": {
+      "acceptance": "1. Acceptance of terms",
+      "description": "2. Service description",
+      "registration": "3. Registration and user account",
+      "professionals": "4. Healthcare professional registration",
+      "usage": "5. Use of services",
+      "fees": "6. Fees and payments",
+      "cancellation": "7. Cancellations and refunds",
+      "liability": "8. Liability",
+      "ip": "9. Intellectual property",
+      "data": "10. Personal data",
+      "changes": "11. Changes to terms",
+      "law": "12. Applicable law and jurisdiction",
+      "contact": "13. Contact"
+    }
+  },
+
+  "legal": {
+    "title": "Privacy Policy",
+    "sections": {
+      "intro": "1. Introduction",
+      "collect": "2. Information we collect",
+      "use": "3. How we use your information",
+      "sharing": "4. Information sharing",
+      "security": "5. Data security",
+      "rights": "6. Your rights",
+      "cookies": "7. Cookies and similar technologies",
+      "changes": "8. Changes to this policy",
+      "contact": "9. Contact"
+    },
+    "rights": {
+      "access": "Right to access your personal data",
+      "rectification": "Right to correct inaccurate data",
+      "erasure": "Right to erasure (right to be forgotten)",
+      "limitation": "Right to restriction of processing",
+      "portability": "Right to data portability"
+    }
+  },
+
+  "errors": {
+    "network": "No internet connection",
+    "server": "Server error, please try again",
+    "notFound": "Resource not found",
+    "unauthorized": "Session expired, please sign in again",
+    "unknown": "An unexpected error occurred"
+  },
+
+  "validation": {
+    "required": "This field is required",
+    "emailInvalid": "Invalid email format",
+    "phoneInvalid": "Invalid phone number",
+    "passwordWeak": "Password must contain at least 8 characters, one uppercase, one lowercase and one digit",
+    "passwordMismatch": "Passwords do not match",
+    "termsRequired": "You must accept the terms of use",
+    "dateInvalid": "Invalid date"
+  }
 }

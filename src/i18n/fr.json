@@ -1,24 +1,312 @@
 {
   "common": {
+    "language": "Langue",
+    "loading": "Chargement...",
+    "error": "Une erreur est survenue",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
     "save": "Enregistrer",
-    "logout": "Déconnexion",
-    "retry": "Réessayer"
+    "close": "Fermer",
+    "back": "Retour",
+    "next": "Suivant",
+    "search": "Rechercher...",
+    "filter": "Filtrer",
+    "reset": "Réinitialiser",
+    "yes": "Oui",
+    "no": "Non",
+    "optional": "Facultatif",
+    "required": "Requis",
+    "select": "Sélectionner...",
+    "all": "Tous"
   },
+
+  "welcome": {
+    "title": "Bienvenue chez CareUp",
+    "subtitle": "Trouvez un professionnel de santé à domicile en quelques minutes.",
+    "login": "Se connecter",
+    "register": "S'inscrire",
+    "about": "À propos",
+    "contact": "Contact",
+    "cgu": "CGU"
+  },
+
   "auth": {
-    "login": "Connexion",
-    "register": "Inscription",
-    "email": "Email",
-    "password": "Mot de passe",
-    "confirmPassword": "Confirmer mot de passe",
-    "successLogin": "Connexion réussie",
-    "wrongCreds": "Email ou mot de passe incorrect",
-    "successRegister": "Inscription réussie"
+    "tabs": {
+      "patient": "Patient",
+      "professional": "Professionnel"
+    },
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Accédez à votre espace CareUp",
+      "email": "Email",
+      "emailPlaceholder": "votre@email.com",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "••••••••",
+      "forgotPassword": "Mot de passe oublié ?",
+      "submit": "Se connecter",
+      "noAccount": "Pas encore de compte ?",
+      "registerLink": "Créer un compte",
+      "errorInvalid": "Email ou mot de passe incorrect",
+      "errorServer": "Erreur serveur, veuillez réessayer"
+    },
+    "register": {
+      "title": "Créer un compte",
+      "subtitle": "Rejoignez CareUp dès aujourd'hui",
+      "firstName": "Prénom",
+      "firstNamePlaceholder": "Jean",
+      "lastName": "Nom",
+      "lastNamePlaceholder": "Dupont",
+      "fullName": "Nom complet",
+      "fullNamePlaceholder": "Votre nom...",
+      "dateOfBirth": "Date de naissance",
+      "phone": "Téléphone",
+      "phonePlaceholder": "9X XXX XXX",
+      "email": "Email",
+      "emailPlaceholder": "email@exemple.com",
+      "password": "Mot de passe",
+      "passwordPlaceholder": "••••••••",
+      "confirmPassword": "Confirmer le mot de passe",
+      "confirmPasswordPlaceholder": "••••••••",
+      "gender": "Genre",
+      "male": "Homme",
+      "female": "Femme",
+      "governorate": "Gouvernorat",
+      "delegation": "Délégation",
+      "profession": "Profession",
+      "diploma": "Diplôme / Justificatif",
+      "diplomaUpload": "Téléverser un fichier",
+      "acceptTerms": "J'accepte les",
+      "termsLink": "conditions d'utilisation",
+      "submit": "Créer mon compte",
+      "hasAccount": "Déjà un compte ?",
+      "loginLink": "Se connecter",
+      "successTitle": "Compte créé !",
+      "successMessage": "Votre compte a été créé avec succès.",
+      "errorEmailExists": "Cet email est déjà utilisé",
+      "errorServer": "Erreur lors de la création du compte"
+    }
   },
-  "tabs": {
-    "home": "Accueil",
-    "demandes": "Demandes",
-    "new": "Nouvelle",
-    "discussions": "Discussions",
-    "profile": "Profil"
+
+  "dashboard": {
+    "title": "Tableau de bord",
+    "hello": "Bonjour",
+    "stats": {
+      "appointments": "Rendez-vous",
+      "active": "En cours",
+      "completed": "Terminés",
+      "notifications": "Notifications"
+    },
+    "upcomingTitle": "Prochains rendez-vous",
+    "noAppointments": "Aucun rendez-vous à venir",
+    "actions": {
+      "newRequest": "Nouvelle demande",
+      "myRequests": "Mes demandes",
+      "messages": "Messages",
+      "profile": "Mon profil"
+    },
+    "features": {
+      "homecare": "Soins à domicile",
+      "direct": "Communication directe",
+      "realtime": "Suivi en temps réel"
+    }
+  },
+
+  "demandes": {
+    "title": "Mes Demandes",
+    "new": "Créer une demande",
+    "empty": "Aucune demande pour le moment",
+    "emptyFiltered": "Aucun résultat pour ces filtres",
+    "loading": "Chargement des demandes...",
+    "detail": "Détail de la demande",
+    "filters": {
+      "title": "Filtres",
+      "status": "Statut",
+      "urgency": "Urgence",
+      "serviceType": "Type de service",
+      "reset": "Réinitialiser les filtres"
+    },
+    "status": {
+      "all": "Tous",
+      "pending": "En attente",
+      "accepted": "Accepté",
+      "in_progress": "En cours",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    },
+    "urgency": {
+      "urgent": "🔴 Urgent",
+      "normal": "🟢 Normal"
+    },
+    "fields": {
+      "service": "Service",
+      "date": "Date souhaitée",
+      "address": "Adresse",
+      "note": "Note",
+      "professional": "Professionnel",
+      "needs": "Besoins"
+    },
+    "error": "Impossible de charger les demandes"
+  },
+
+  "services": {
+    "title": "Nouvelle demande",
+    "subtitle": "Quel type de soin recherchez-vous ?",
+    "form": {
+      "title": "Formulaire de demande",
+      "submit": "Envoyer ma demande",
+      "successTitle": "Demande envoyée !",
+      "successMessage": "Votre demande a été soumise avec succès.",
+      "errorSubmit": "Erreur lors de l'envoi de la demande",
+      "needs": "Besoins spécifiques",
+      "needsPlaceholder": "Décrivez votre demande..."
+    },
+    "types": {
+      "nursing": "Soins infirmiers",
+      "physiotherapy": "Kinésithérapie",
+      "caregiving": "Garde-malade",
+      "midwifery": "Sage-femme"
+    },
+    "error": "Impossible de charger les types de services"
+  },
+
+  "chat": {
+    "title": "Discussions",
+    "empty": "Aucune conversation",
+    "emptySubtitle": "Vos échanges avec les professionnels apparaîtront ici",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "unread": "non lus",
+    "inputPlaceholder": "Écrire un message...",
+    "send": "Envoyer",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier"
+  },
+
+  "profile": {
+    "title": "Mon Profil",
+    "tabs": {
+      "info": "👤 Infos",
+      "evaluations": "⭐ Éval.",
+      "claims": "📣 Réclamations",
+      "history": "📋 Histo."
+    },
+    "info": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Email",
+      "phone": "Téléphone",
+      "governorate": "Gouvernorat",
+      "delegation": "Délégation",
+      "gender": "Genre",
+      "dateOfBirth": "Date de naissance",
+      "save": "Enregistrer",
+      "successMessage": "Profil mis à jour"
+    },
+    "evaluations": {
+      "empty": "Aucune évaluation reçue",
+      "rating": "Note"
+    },
+    "claims": {
+      "empty": "Aucune réclamation",
+      "status": {
+        "open": "Ouverte",
+        "in_progress": "En traitement",
+        "closed": "Fermée"
+      }
+    },
+    "history": {
+      "empty": "Aucun historique",
+      "completed": "Terminé"
+    },
+    "logout": "Se déconnecter",
+    "logoutConfirm": "Êtes-vous sûr de vouloir vous déconnecter ?",
+    "role": {
+      "patient": "Patient",
+      "professional": "Professionnel"
+    }
+  },
+
+  "about": {
+    "title": "À propos de CareUp",
+    "mission": "Notre mission",
+    "team": "Notre équipe",
+    "version": "Version"
+  },
+
+  "contact": {
+    "title": "Contactez-nous",
+    "subtitle": "Nous sommes là pour vous aider",
+    "name": "Nom complet",
+    "namePlaceholder": "Votre nom...",
+    "email": "Email",
+    "emailPlaceholder": "votre@email.com",
+    "subject": "Sujet",
+    "subjectPlaceholder": "Objet du message...",
+    "message": "Message",
+    "messagePlaceholder": "Votre message...",
+    "submit": "Envoyer",
+    "successTitle": "Message envoyé !",
+    "successMessage": "Nous vous répondrons dans les plus brefs délais.",
+    "error": "Erreur lors de l'envoi du message"
+  },
+
+  "cgu": {
+    "title": "Conditions Générales d'Utilisation",
+    "sections": {
+      "acceptance": "1. Acceptation des conditions",
+      "description": "2. Description du service",
+      "registration": "3. Inscription et compte utilisateur",
+      "professionals": "4. Inscription des professionnels de santé",
+      "usage": "5. Utilisation des services",
+      "fees": "6. Honoraires et paiements",
+      "cancellation": "7. Annulations et remboursements",
+      "liability": "8. Responsabilités",
+      "ip": "9. Propriété intellectuelle",
+      "data": "10. Données personnelles",
+      "changes": "11. Modification des conditions",
+      "law": "12. Loi applicable et juridiction",
+      "contact": "13. Contact"
+    }
+  },
+
+  "legal": {
+    "title": "Politique de Confidentialité",
+    "sections": {
+      "intro": "1. Introduction",
+      "collect": "2. Informations que nous collectons",
+      "use": "3. Comment nous utilisons vos informations",
+      "sharing": "4. Partage des informations",
+      "security": "5. Sécurité des données",
+      "rights": "6. Vos droits",
+      "cookies": "7. Cookies et technologies similaires",
+      "changes": "8. Modifications de cette politique",
+      "contact": "9. Contact"
+    },
+    "rights": {
+      "access": "Droit d'accès à vos données personnelles",
+      "rectification": "Droit de rectification des données inexactes",
+      "erasure": "Droit à l'effacement (droit à l'oubli)",
+      "limitation": "Droit à la limitation du traitement",
+      "portability": "Droit à la portabilité des données"
+    }
+  },
+
+  "errors": {
+    "network": "Pas de connexion Internet",
+    "server": "Erreur serveur, veuillez réessayer",
+    "notFound": "Ressource introuvable",
+    "unauthorized": "Session expirée, veuillez vous reconnecter",
+    "unknown": "Une erreur inattendue est survenue"
+  },
+
+  "validation": {
+    "required": "Ce champ est requis",
+    "emailInvalid": "Format d'email invalide",
+    "phoneInvalid": "Numéro de téléphone invalide",
+    "passwordWeak": "Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre",
+    "passwordMismatch": "Les mots de passe ne correspondent pas",
+    "termsRequired": "Vous devez accepter les conditions d'utilisation",
+    "dateInvalid": "Date invalide"
   }
 }

@@ -1,34 +1,51 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import type { AuthStackParamList } from "./types";
 
-import { SplashScreen }  from "../features/auth/screens/SplashScreen";
-import { WelcomeScreen } from "../features/auth/screens/WelcomeScreen";
-import { LoginScreen }   from "../features/auth/screens/LoginScreen";
-import { RegisterScreen } from "../features/auth/screens/RegisterScreen";
-import { AboutScreen }   from "../features/auth/screens/AboutScreen";
+import SplashScreen from "../features/auth/screens/SplashScreen";
+import WelcomeScreen from "../features/auth/screens/WelcomeScreen";
+import LoginScreen from "../features/auth/screens/LoginScreen";
+import RegisterScreen from "../features/auth/screens/RegisterScreen";
+import LegalScreen from "../features/auth/screens/LegalScreen";
+
+import AboutScreen from "../features/auth/screens/AboutScreen"; // Changé: import sans accolades
 import { ContactScreen } from "../features/auth/screens/ContactScreen";
-import { CguScreen }     from "../features/auth/screens/CguScreen";
+import CguScreen from "../features/auth/screens/CguScreen";
+
+
+export type AuthStackParamList = {
+  Splash: undefined;
+  Welcome: undefined;
+  Login: undefined;
+  Register: undefined;
+  About: undefined;
+  Contact: undefined;
+  Cgu: undefined;
+  Legal: undefined;
+};
+
+type AuthStackProps = {
+  initialRouteName?: keyof AuthStackParamList;
+};
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
-export function AuthStack({
-  initialRouteName = "Welcome",
-}: {
-  initialRouteName?: keyof AuthStackParamList;
-}) {
+export function AuthStack({ initialRouteName = "Splash" }: AuthStackProps) {
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
-      screenOptions={{ headerTitleAlign: "center" }}
+      screenOptions={{ 
+        headerShown: false,
+        animation: 'slide_from_right', // Optionnel: ajoute une animation fluide
+      }}
     >
-      <Stack.Screen name="Splash"    component={SplashScreen}   options={{ headerShown: false }} />
-      <Stack.Screen name="Welcome"   component={WelcomeScreen}  options={{ headerShown: false }} />
-      <Stack.Screen name="Login"     component={LoginScreen}    options={{ title: "Connexion" }} />
-      <Stack.Screen name="Register"  component={RegisterScreen} options={{ title: "Inscription" }} />
-      <Stack.Screen name="About"     component={AboutScreen}    options={{ title: "À propos" }} />
-      <Stack.Screen name="Contact"   component={ContactScreen}  options={{ title: "Contact" }} />
-      <Stack.Screen name="Cgu"       component={CguScreen}      options={{ title: "CGU / Confidentialité" }} />
+      <Stack.Screen name="Splash" component={SplashScreen} />
+      <Stack.Screen name="Welcome" component={WelcomeScreen} />
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="About" component={AboutScreen} />
+      <Stack.Screen name="Contact" component={ContactScreen} />
+      <Stack.Screen name="Cgu" component={CguScreen} />
+      <Stack.Screen name="Legal" component={LegalScreen} />
     </Stack.Navigator>
   );
 }
