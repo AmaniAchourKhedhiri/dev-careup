@@ -18,9 +18,10 @@
     "optional": "Optional",
     "required": "Required",
     "select": "Select...",
-    "all": "All"
+    "all": "All",
+    "and": "and",
+    "noResult": "No results"
   },
-
   "welcome": {
     "title": "Welcome to CareUp",
     "subtitle": "Find a home healthcare professional in minutes.",
@@ -30,8 +31,13 @@
     "contact": "Contact",
     "cgu": "Terms"
   },
-
   "auth": {
+    "social": {
+      "continueWithGoogle": "Continue with Google",
+      "continueWithFacebook": "Continue with Facebook",
+      "dividerOr": "or",
+      "dividerOrRegister": "or sign up with"
+    },
     "tabs": {
       "patient": "Patient",
       "professional": "Professional"
@@ -51,17 +57,17 @@
       "errorServer": "Server error, please try again"
     },
     "register": {
-      "title": "Create Account",
+      "title": "Sign Up",
       "subtitle": "Join CareUp today",
       "firstName": "First Name",
-      "firstNamePlaceholder": "John",
+      "firstNamePlaceholder": "",
       "lastName": "Last Name",
-      "lastNamePlaceholder": "Doe",
+      "lastNamePlaceholder": "",
       "fullName": "Full Name",
       "fullNamePlaceholder": "Your name...",
       "dateOfBirth": "Date of Birth",
       "phone": "Phone",
-      "phonePlaceholder": "9X XXX XXX",
+      "phonePlaceholder": "+216",
       "email": "Email",
       "emailPlaceholder": "email@example.com",
       "password": "Password",
@@ -84,10 +90,13 @@
       "successTitle": "Account created!",
       "successMessage": "Your account has been successfully created.",
       "errorEmailExists": "This email is already in use",
-      "errorServer": "Error creating account"
+      "errorServer": "Error creating account",
+      "dateOfBirthPlaceholder": "DD/MM/YYYY",
+      "selectGovernorate": "Select a governorate",
+      "selectDelegation": "Select a delegation",
+      "selectProfession": "Select your profession"
     }
   },
-
   "dashboard": {
     "title": "Dashboard",
     "hello": "Hello",
@@ -111,7 +120,6 @@
       "realtime": "Real-time tracking"
     }
   },
-
   "demandes": {
     "title": "My Requests",
     "new": "Create a request",
@@ -148,7 +156,6 @@
     },
     "error": "Unable to load requests"
   },
-
   "services": {
     "title": "New Request",
     "subtitle": "What type of care are you looking for?",
@@ -169,7 +176,6 @@
     },
     "error": "Unable to load service types"
   },
-
   "chat": {
     "title": "Conversations",
     "empty": "No conversations",
@@ -182,7 +188,6 @@
     "today": "Today",
     "yesterday": "Yesterday"
   },
-
   "profile": {
     "title": "My Profile",
     "tabs": {
@@ -226,31 +231,71 @@
       "professional": "Professional"
     }
   },
-
   "about": {
-    "title": "About CareUp",
-    "mission": "Our mission",
-    "team": "Our team",
-    "version": "Version"
+    "title": "About Us",
+    "subtitle": "Connecting patients and caregivers in Tunisia",
+    "statDoctors": "Doctors",
+    "statPatients": "Patients",
+    "statSatisfied": "Satisfied",
+    "statSupport": "Support",
+    "sectionMission": "OUR MISSION",
+    "missionTitle": "Healthcare accessible to all",
+    "missionDesc": "CareUp revolutionizes healthcare access in Tunisia by connecting patients with qualified professionals — fast, quality care for every family.",
+    "sectionHealth": "HEALTH & WELLNESS",
+    "sectionPartners": "OUR PARTNERS",
+    "ctaTitle": "Become a partner",
+    "ctaDesc": "Join our network of certified health professionals.",
+    "ctaBtn": "Contact →",
+    "topic0tag": "CARDIOLOGY",
+    "topic0title": "Taking care of your heart",
+    "topic0desc": "Regular physical activity reduces cardiovascular risks by 35%.",
+    "topic1tag": "NEUROLOGY",
+    "topic1title": "Mental health, our priority",
+    "topic1desc": "CareUp integrates psychological support for patients and caregivers.",
+    "topic2tag": "PREVENTION",
+    "topic2title": "Medication & therapeutic follow-up",
+    "topic2desc": "Smart reminders to never miss your medication.",
+    "topic3tag": "MATERNITY",
+    "topic3title": "Pregnancy & postnatal follow-up",
+    "topic3desc": "Qualified midwives at home, from pregnancy to postnatal.",
+    "partner0name": "Hannibal Clinic",
+    "partner0type": "Clinic",
+    "partner1name": "CHU La Rabta",
+    "partner1type": "Hospital",
+    "partner2name": "LaboPharma TN",
+    "partner2type": "Laboratory",
+    "partner3name": "SantéPlus",
+    "partner3type": "Insurance",
+    "partner4name": "CNAM",
+    "partner4type": "Nat. fund",
+    "partner5name": "MedExpress",
+    "partner5type": "Pharmacy"
   },
-
   "contact": {
     "title": "Contact Us",
-    "subtitle": "We're here to help",
+    "subtitle": "Response within 24h · 7/7 Support",
+    "phone": "Phone",
+    "phoneValue": "+216 71 000 000",
+    "email": "Email",
+    "emailValue": "contact@careup.tn",
+    "address": "Address",
+    "addressValue": "Tunis, Tunisia",
+    "hours": "Hours",
+    "hoursValue": "Mon–Fri 08h–18h",
+    "sectionSend": "SEND A MESSAGE",
     "name": "Full Name",
     "namePlaceholder": "Your name...",
-    "email": "Email",
+    "emailField": "Email",
     "emailPlaceholder": "your@email.com",
     "subject": "Subject",
     "subjectPlaceholder": "Message subject...",
     "message": "Message",
-    "messagePlaceholder": "Your message...",
-    "submit": "Send",
+    "messagePlaceholder": "Describe your request...",
+    "send": "✈️  Send message",
     "successTitle": "Message sent!",
-    "successMessage": "We will get back to you as soon as possible.",
-    "error": "Error sending message"
+    "successDesc": "Our team will reply within 24h.",
+    "newMessage": "New message"
   },
-
   "cgu": {
     "title": "Terms and Conditions",
     "sections": {
@@ -269,7 +314,6 @@
       "contact": "13. Contact"
     }
   },
-
   "legal": {
     "title": "Privacy Policy",
     "sections": {
@@ -291,7 +335,6 @@
       "portability": "Right to data portability"
     }
   },
-
   "errors": {
     "network": "No internet connection",
     "server": "Server error, please try again",
@@ -299,7 +342,6 @@
     "unauthorized": "Session expired, please sign in again",
     "unknown": "An unexpected error occurred"
   },
-
   "validation": {
     "required": "This field is required",
     "emailInvalid": "Invalid email format",

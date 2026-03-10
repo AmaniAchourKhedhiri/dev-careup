@@ -18,9 +18,10 @@
     "optional": "Facultatif",
     "required": "Requis",
     "select": "Sélectionner...",
-    "all": "Tous"
+    "all": "Tous",
+    "and": "et",
+    "noResult": "Aucun résultat"
   },
-
   "welcome": {
     "title": "Bienvenue chez CareUp",
     "subtitle": "Trouvez un professionnel de santé à domicile en quelques minutes.",
@@ -30,8 +31,13 @@
     "contact": "Contact",
     "cgu": "CGU"
   },
-
   "auth": {
+    "social": {
+      "continueWithGoogle": "Continuer avec Google",
+      "continueWithFacebook": "Continuer avec Facebook",
+      "dividerOr": "ou",
+      "dividerOrRegister": "ou s'inscrire avec"
+    },
     "tabs": {
       "patient": "Patient",
       "professional": "Professionnel"
@@ -51,17 +57,17 @@
       "errorServer": "Erreur serveur, veuillez réessayer"
     },
     "register": {
-      "title": "Créer un compte",
+      "title": "Inscription",
       "subtitle": "Rejoignez CareUp dès aujourd'hui",
       "firstName": "Prénom",
-      "firstNamePlaceholder": "Jean",
+      "firstNamePlaceholder": "",
       "lastName": "Nom",
-      "lastNamePlaceholder": "Dupont",
+      "lastNamePlaceholder": "",
       "fullName": "Nom complet",
       "fullNamePlaceholder": "Votre nom...",
       "dateOfBirth": "Date de naissance",
       "phone": "Téléphone",
-      "phonePlaceholder": "9X XXX XXX",
+      "phonePlaceholder": "+216",
       "email": "Email",
       "emailPlaceholder": "email@exemple.com",
       "password": "Mot de passe",
@@ -84,10 +90,13 @@
       "successTitle": "Compte créé !",
       "successMessage": "Votre compte a été créé avec succès.",
       "errorEmailExists": "Cet email est déjà utilisé",
-      "errorServer": "Erreur lors de la création du compte"
+      "errorServer": "Erreur lors de la création du compte",
+      "dateOfBirthPlaceholder": "JJ/MM/AAAA",
+      "selectGovernorate": "Sélectionner un gouvernorat",
+      "selectDelegation": "Sélectionner une délégation",
+      "selectProfession": "Sélectionner votre profession"
     }
   },
-
   "dashboard": {
     "title": "Tableau de bord",
     "hello": "Bonjour",
@@ -111,7 +120,6 @@
       "realtime": "Suivi en temps réel"
     }
   },
-
   "demandes": {
     "title": "Mes Demandes",
     "new": "Créer une demande",
@@ -148,7 +156,6 @@
     },
     "error": "Impossible de charger les demandes"
   },
-
   "services": {
     "title": "Nouvelle demande",
     "subtitle": "Quel type de soin recherchez-vous ?",
@@ -169,7 +176,6 @@
     },
     "error": "Impossible de charger les types de services"
   },
-
   "chat": {
     "title": "Discussions",
     "empty": "Aucune conversation",
@@ -182,7 +188,6 @@
     "today": "Aujourd'hui",
     "yesterday": "Hier"
   },
-
   "profile": {
     "title": "Mon Profil",
     "tabs": {
@@ -226,31 +231,71 @@
       "professional": "Professionnel"
     }
   },
-
   "about": {
-    "title": "À propos de CareUp",
-    "mission": "Notre mission",
-    "team": "Notre équipe",
-    "version": "Version"
+    "title": "À propos de nous",
+    "subtitle": "Connecter patients et soignants en Tunisie",
+    "statDoctors": "Médecins",
+    "statPatients": "Patients",
+    "statSatisfied": "Satisfaits",
+    "statSupport": "Support",
+    "sectionMission": "NOTRE MISSION",
+    "missionTitle": "Soins accessibles à tous",
+    "missionDesc": "CareUp révolutionne l'accès aux soins en Tunisie en connectant patients et professionnels qualifiés — des soins rapides, de qualité, pour chaque famille.",
+    "sectionHealth": "SANTÉ & BIEN-ÊTRE",
+    "sectionPartners": "NOS PARTENAIRES",
+    "ctaTitle": "Devenez partenaire",
+    "ctaDesc": "Rejoignez notre réseau de professionnels agréés.",
+    "ctaBtn": "Contact →",
+    "topic0tag": "CARDIOLOGIE",
+    "topic0title": "Prendre soin de votre cœur",
+    "topic0desc": "L'activité physique régulière réduit les risques cardiovasculaires de 35%.",
+    "topic1tag": "NEUROLOGIE",
+    "topic1title": "Santé mentale, notre priorité",
+    "topic1desc": "CareUp intègre un suivi psychologique pour patients et soignants.",
+    "topic2tag": "PRÉVENTION",
+    "topic2title": "Médicaments & suivi thérapeutique",
+    "topic2desc": "Rappels intelligents pour ne jamais manquer vos prises de médicaments.",
+    "topic3tag": "MATERNITÉ",
+    "topic3title": "Suivi grossesse & post-natal",
+    "topic3desc": "Sages-femmes qualifiées à domicile, de la grossesse au post-natal.",
+    "partner0name": "Clinique Hannibal",
+    "partner0type": "Clinique",
+    "partner1name": "CHU La Rabta",
+    "partner1type": "Hôpital",
+    "partner2name": "LaboPharma TN",
+    "partner2type": "Laboratoire",
+    "partner3name": "SantéPlus",
+    "partner3type": "Assurance",
+    "partner4name": "CNAM",
+    "partner4type": "Caisse nat.",
+    "partner5name": "MedExpress",
+    "partner5type": "Pharmacie"
   },
-
   "contact": {
     "title": "Contactez-nous",
-    "subtitle": "Nous sommes là pour vous aider",
+    "subtitle": "Réponse sous 24h · Support 7j/7",
+    "phone": "Téléphone",
+    "phoneValue": "+216 71 000 000",
+    "email": "Email",
+    "emailValue": "contact@careup.tn",
+    "address": "Adresse",
+    "addressValue": "Tunis, Tunisie",
+    "hours": "Horaires",
+    "hoursValue": "Lun–Ven 08h–18h",
+    "sectionSend": "ENVOYER UN MESSAGE",
     "name": "Nom complet",
     "namePlaceholder": "Votre nom...",
-    "email": "Email",
+    "emailField": "Email",
     "emailPlaceholder": "votre@email.com",
     "subject": "Sujet",
     "subjectPlaceholder": "Objet du message...",
     "message": "Message",
-    "messagePlaceholder": "Votre message...",
-    "submit": "Envoyer",
+    "messagePlaceholder": "Décrivez votre demande...",
+    "send": "✈️  Envoyer le message",
     "successTitle": "Message envoyé !",
-    "successMessage": "Nous vous répondrons dans les plus brefs délais.",
-    "error": "Erreur lors de l'envoi du message"
+    "successDesc": "Notre équipe vous répondra dans les 24h.",
+    "newMessage": "Nouveau message"
   },
-
   "cgu": {
     "title": "Conditions Générales d'Utilisation",
     "sections": {
@@ -269,7 +314,6 @@
       "contact": "13. Contact"
     }
   },
-
   "legal": {
     "title": "Politique de Confidentialité",
     "sections": {
@@ -291,7 +335,6 @@
       "portability": "Droit à la portabilité des données"
     }
   },
-
   "errors": {
     "network": "Pas de connexion Internet",
     "server": "Erreur serveur, veuillez réessayer",
@@ -299,7 +342,6 @@
     "unauthorized": "Session expirée, veuillez vous reconnecter",
     "unknown": "Une erreur inattendue est survenue"
   },
-
   "validation": {
     "required": "Ce champ est requis",
     "emailInvalid": "Format d'email invalide",

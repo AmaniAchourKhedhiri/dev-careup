@@ -1,7 +1,7 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { C } from "../../theme/colors";
-import NewRequestScreen from "../../features/services/screens/NewRequestStack";
+import NewRequestScreen from "../../features/services/screens/NewRequestScreen";
 
 
 const Stack = createNativeStackNavigator();

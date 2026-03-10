@@ -1,106 +1,218 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from "react";
 import {
-  View, Text, TouchableOpacity, StyleSheet,
-  SafeAreaView, ScrollView, StatusBar, Alert, ActivityIndicator,
-  Modal, FlatList, TextInput,
-  Image,
-} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { C, FONT } from '../../../theme/colors';
-import Btn from '../../../ui/components/Btn';
-import AppInput from '../../../ui/components/AppInput';
-import { GOVERNORATES, DELEGATIONS } from '../../../data/tunisiaGeo';
-import { registerPatientApi, registerProApi } from '../authApi';
+  View, Text, TouchableOpacity, ScrollView, Image, Modal,
+  StyleSheet, SafeAreaView, StatusBar, TextInput, ActivityIndicator,
+  FlatList, Platform,
+} from "react-native";
+import LinearGradient from "react-native-linear-gradient";
+import Feather from "react-native-vector-icons/Feather";
+import { useTranslation } from "react-i18next";
+import { useAppDispatch } from "../../../app/hooks";
+import { setSession } from "../authSlice";
+import { registerPatientApi, registerProApi } from "../authApi";
+import { C, FONT } from "../../../theme/colors";
 
-type Props = NativeStackScreenProps<any, 'Register'>;
+/* ═══════════════════════════════════════════════════════════
+   TUNISIA GEO DATA
+═══════════════════════════════════════════════════════════ */
+const GEO: Record<string, string[]> = {
+  "Tunis":     ["Bab Bhar","Bab Souika","El Kabaria","El Menzah","El Omrane","La Goulette","Le Bardo","Médina","Séjoumi"],
+  "Ariana":    ["Ariana Ville","Ettadhamen","La Soukra","Mnihla","Raoued","Sidi Thabet","Kalâat el-Andalous","Borj El Baccouche"],
+  "Ben Arous": ["Ben Arous","Bou Mhel el-Bassatine","El Mourouj","Ezzahra","Fouchana","Hammam Chott","Hammam Lif","Medina Jedida","Mégrine","Mohamedia","Rades"],
+  "Manouba":   ["Manouba","Borj El Amri","Douar Hicher","El Bassatine","Jedaïda","Oued Ellil","Tebourba","Den Den"],
+  "Nabeul":    ["Nabeul","Dar Chaabane","El Haouaria","Grombalia","Hammamet","Kelibia","Korba","Menzel Bouzelfa","Menzel Temime","Soliman","Takelsa","Béni Khiar"],
+  "Zaghouan":  ["Zaghouan","El Fahs","Bir Mcherga","Nadhour","Saouaf","Ez-Zriba"],
+  "Bizerte":   ["Bizerte Nord","Bizerte Sud","Ghezala","Joumine","Mateur","Menzel Bourguiba","Ras Jebel","Sejnane","Tinja","Utique"],
+  "Béja":      ["Béja Nord","Béja Sud","Amdoun","Goubellat","Medjez el-Bab","Nefza","Téboursouk","Testour","Thibar"],
+  "Jendouba":  ["Jendouba","Ain Draham","Balta-Bou Aouane","Bou Salem","Fernana","Ghardimaou","Oued Meliz","Tabarka"],
+  "Le Kef":    ["Le Kef","Dahmani","El Ksour","Jerissa","Kalaat Senan","Kalaat Khasba","Nebeur","Sakiet Sidi Youssef","Sers","Tajerouine","Touiref"],
+  "Siliana":   ["Siliana","Bargou","Bou Arada","El Aroussa","El Krib","Gaâfour","Kesra","Makthar","Rouhia","Sidi Bou Rouis"],
+  "Sousse":    ["Sousse Médina","Sousse Riadh","Sousse Jawhara","Sousse Sidi Abdelhamid","Akouda","Bouficha","Enfidha","Hammam Sousse","Hergla","Kalâa Kebira","Kondar","M'saken","Sidi Bou Ali","Sidi El Hani"],
+  "Monastir":  ["Monastir","Bekalta","Bembla","Beni Hassen","Jammel","Ksar Hellal","Ksibet el-Mediouni","Ouerdanine","Sahline","Sayada-Lamta-Bou Hajar","Téboulba","Zeramdine"],
+  "Mahdia":    ["Mahdia","Bou Merdes","Chebba","Chorbane","El Jem","Essouassi","Hebira","Ksour Essaf","La Chebba","Melloulèche","Ouled Chamakh","Sidi Alouane"],
+  "Sfax":      ["Sfax Ville","Sfax Ouest","Agareb","Bir Ali Ben Khalifa","Djebeniana","El Amra","El Hencha","Graïba","Jebiniana","Kerkennah","Mahres","Menzel Chaker","Sakiet Eddaïer","Sakiet Ezzit","Skhira","Thyna","Bir Salah"],
+  "Kairouan":  ["Kairouan Nord","Kairouan Sud","Bouhajla","Chebika","Cherarda","El Alâa","Haffouz","Hajeb El Ayoun","Menzel Mehiri","Nasrallah","Oued Haffouz","Sbikha"],
+  "Kasserine": ["Kasserine Nord","Kasserine Sud","Ezzouhour","Fériana","Foussana","Hassi El Ferid","Jdiliane","Majel Bel Abbès","Sbeïtla","Sbiba","Thala","Hidra"],
+  "Sidi Bouzid":["Sidi Bouzid","Bir El Hafey","Cebbala Ouled Asker","Jilma","Mazzouna","Menzel Bouzaïane","Meknassy","Ouled Haffouz","Regueb","Sidi Ali Ben Aoun","Souk Jedid"],
+  "Gabès":     ["Gabès Médina","Gabès Ouest","Gabès Sud","El Hamma","Ghannouch","Mareth","Matmata","Metouia","Menzel El Habib","Nouvelle Matmata","Oudhref"],
+  "Médenine":  ["Médenine Nord","Médenine Sud","Ben Gardane","Beni Khedache","Djerba-Ajim","Djerba-Houmt Souk","Djerba-Midoun","Sidi Makhlouf","Zarzis"],
+  "Tataouine": ["Tataouine Nord","Tataouine Sud","Bir Lahmar","Dehiba","Ghomrassen","Remada","Smar"],
+  "Gafsa":     ["Gafsa Nord","Gafsa Sud","Belkhir","El Guettar","El Ksar","Mdhilla","Métlaoui","Moularès","Redeyef","Sned"],
+  "Tozeur":    ["Tozeur","Degache","Hazoua","Nefta","Tamerza"],
+  "Kébili":    ["Kébili Nord","Kébili Sud","Douz Nord","Douz Sud","Faouar","Souk Lahad"],
+};
+const GOV_NAMES = Object.keys(GEO);
+const PROFESSIONS = [
+  "Infirmier(ère)","Kinésithérapeute","Aide-soignant(e)","Sage-femme",
+  "Orthophoniste","Ergothérapeute","Diététicien(ne)","Psychologue",
+];
 
-const PROFESSIONS = ['Infirmier(ère)', 'Kinésithérapeute', 'Aide-soignant(e)', 'Sage-femme'];
-
-function SelectModal({
-  visible, title, items, onSelect, onClose,
-}: { visible: boolean; title: string; items: { id: string; name: string }[]; onSelect: (item: { id: string; name: string }) => void; onClose: () => void }) {
-  const [q, setQ] = useState('');
-  const filtered = items.filter(i => i.name.toLowerCase().includes(q.toLowerCase()));
+/* ═══════════════════════════════════════════════════════════
+   PICKER MODAL
+═══════════════════════════════════════════════════════════ */
+function PickerModal({ visible, title, items, selected, onSelect, onClose }: {
+  visible: boolean; title: string; items: string[];
+  selected: string; onSelect: (v: string) => void; onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const filtered = items.filter((i) => i.toLowerCase().includes(search.toLowerCase()));
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <TouchableOpacity style={sm.overlay} onPress={onClose} activeOpacity={1} />
-      <View style={sm.sheet}>
-        <Text style={sm.title}>{title}</Text>
-        <TextInput value={q} onChangeText={setQ} placeholder="Rechercher..." style={sm.search} placeholderTextColor={C.muted} />
-        <FlatList
-          data={filtered} keyExtractor={i => i.id}
-          renderItem={({ item }) => (
-            <TouchableOpacity style={sm.item} onPress={() => { onSelect(item); onClose(); }}>
-              <Text style={sm.itemText}>{item.name}</Text>
-            </TouchableOpacity>
-          )}
-          style={{ maxHeight: 300 }}
-        />
+      <View style={pm.overlay}>
+        <View style={pm.sheet}>
+          <View style={pm.handle} />
+          <Text style={pm.title}>{title}</Text>
+          <View style={pm.searchRow}>
+            <Feather name="search" size={15} color={C.muted} style={{ marginRight: 8 }} />
+            <TextInput
+              value={search} onChangeText={setSearch}
+              placeholder={t("common.search")} placeholderTextColor={C.muted}
+              style={pm.searchInput} autoCorrect={false}
+            />
+            {search.length > 0 && (
+              <TouchableOpacity onPress={() => setSearch("")}>
+                <Feather name="x" size={15} color={C.muted} />
+              </TouchableOpacity>
+            )}
+          </View>
+          <FlatList
+            data={filtered} keyExtractor={(i) => i} style={{ maxHeight: 360 }}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[pm.item, selected === item && pm.itemActive]}
+                onPress={() => { onSelect(item); onClose(); setSearch(""); }}
+              >
+                <Text style={[pm.itemText, selected === item && pm.itemTextActive]}>{item}</Text>
+                {selected === item && <Feather name="check" size={16} color={C.primary} />}
+              </TouchableOpacity>
+            )}
+            ListEmptyComponent={
+              <View style={{ padding: 24, alignItems: "center" }}>
+                <Text style={{ fontFamily: FONT.regular, fontSize: 14, color: C.muted }}>{t("common.noResult")}</Text>
+              </View>
+            }
+          />
+          <TouchableOpacity style={pm.closeBtn} onPress={onClose}>
+            <Text style={pm.closeBtnText}>{t("common.close")}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </Modal>
   );
 }
+const pm = StyleSheet.create({
+  overlay:       { flex: 1, backgroundColor: "rgba(0,21,81,0.45)", justifyContent: "flex-end" },
+  sheet:         { backgroundColor: C.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Platform.OS === "ios" ? 34 : 20 },
+  handle:        { width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, alignSelf: "center", marginBottom: 16 },
+  title:         { fontFamily: FONT.black, fontSize: 16, color: C.text, marginBottom: 14 },
+  searchRow:     { flexDirection: "row", alignItems: "center", backgroundColor: C.bgMuted, borderRadius: 12, paddingHorizontal: 12, marginBottom: 10, height: 42 },
+  searchInput:   { flex: 1, fontFamily: FONT.regular, fontSize: 14, color: C.text },
+  item:          { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 13, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: C.border + "66" },
+  itemActive:    { backgroundColor: C.primary + "08" },
+  itemText:      { fontFamily: FONT.regular, fontSize: 14, color: C.text },
+  itemTextActive:{ fontFamily: FONT.black, color: C.primary },
+  closeBtn:      { marginTop: 16, backgroundColor: C.bgMuted, borderRadius: 14, paddingVertical: 14, alignItems: "center" },
+  closeBtnText:  { fontFamily: FONT.black, fontSize: 14, color: C.textMed },
+});
 
-export default function RegisterScreen({ navigation }: Props) {
-  const [tab, setTab] = useState<'patient' | 'pro'>('patient');
-  const [loading, setLoading] = useState(false);
+/* ═══════════════════════════════════════════════════════════
+   SELECT BUTTON
+═══════════════════════════════════════════════════════════ */
+function SelectBtn({ value, placeholder, onPress, disabled }: any) {
+  return (
+    <TouchableOpacity
+      style={[s.selectBtn, disabled && s.selectBtnDisabled]}
+      onPress={onPress} disabled={disabled} activeOpacity={0.8}
+    >
+      <Text style={[s.selectBtnText, !value && s.selectBtnPlaceholder]} numberOfLines={1}>
+        {value || placeholder}
+      </Text>
+      <Feather name="chevron-down" size={16} color={C.muted} />
+    </TouchableOpacity>
+  );
+}
 
-  // Shared
-  const [phone,     setPhone]    = useState('');
-  const [email,     setEmail]    = useState('');
-  const [pass,      setPass]     = useState('');
-  const [confirm,   setConfirm]  = useState('');
-  const [dob,       setDob]      = useState('');
-  const [gender,    setGender]   = useState<'MALE'|'FEMALE'|''>('');
-  const [gov,       setGov]      = useState<{ id: string; name: string } | null>(null);
-  const [del,       setDel]      = useState<{ id: string; name: string } | null>(null);
-  const [accepted,  setAccepted] = useState(false);
+/* ═══════════════════════════════════════════════════════════
+   INPUT ROW avec Feather icon
+═══════════════════════════════════════════════════════════ */
+function InputField({ label, icon, value, onChangeText, placeholder, keyboardType, secure, showToggle, onToggle }: any) {
+  return (
+    <View style={s.fieldWrap}>
+      <Text style={s.fieldLabel}>{label}</Text>
+      <View style={s.inputRow}>
+        {icon && <Feather name={icon} size={16} color="#aaa" style={s.inputIcon} />}
+        <TextInput
+          style={[s.input, showToggle && { flex: 1 }]}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#aaa"
+          keyboardType={keyboardType ?? "default"}
+          secureTextEntry={secure ?? false}
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        {showToggle && (
+          <TouchableOpacity onPress={onToggle} style={s.eyeBtn}>
+            <Feather name={secure ? "eye-off" : "eye"} size={17} color="#aaa" />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+}
 
-  // Patient only
-  const [prenom, setPrenom] = useState('');
-  const [nom,    setNom]    = useState('');
+/* ═══════════════════════════════════════════════════════════
+   MAIN
+═══════════════════════════════════════════════════════════ */
+export default function RegisterScreen({ navigation }: any) {
+  const { t } = useTranslation();
+  const dispatch = useAppDispatch();
 
-  // Pro only
-  const [fullName,   setFullName]   = useState('');
-  const [profession, setProfession] = useState<{ id: string; name: string } | null>(null);
+  const [tab,        setTab]        = useState<"patient" | "pro">("patient");
+  const [firstName,  setFirstName]  = useState("");
+  const [lastName,   setLastName]   = useState("");
+  const [phone,      setPhone]      = useState("");
+  const [email,      setEmail]      = useState("");
+  const [password,   setPassword]   = useState("");
+  const [confirm,    setConfirm]    = useState("");
+  const [showPass,   setShowPass]   = useState(false);
+  const [showConf,   setShowConf]   = useState(false);
+  const [dob,        setDob]        = useState("");
+  const [gender,     setGender]     = useState<"MALE" | "FEMALE" | "">("");
+  const [gov,        setGov]        = useState("");
+  const [delegation, setDelegation] = useState("");
+  const [profession, setProfession] = useState("");
+  const [accepted,   setAccepted]   = useState(false);
+  const [hasFile,    setHasFile]    = useState(false);
+  const [loading,    setLoading]    = useState(false);
+  const [apiError,   setApiError]   = useState<string | null>(null);
 
-  // Modal states
   const [showGov,  setShowGov]  = useState(false);
   const [showDel,  setShowDel]  = useState(false);
   const [showProf, setShowProf] = useState(false);
 
-  const delegations = gov ? DELEGATIONS.filter(d => d.governorateId === gov.id) : [];
+  const handleGovSelect = (v: string) => { setGov(v); setDelegation(""); };
 
   const handleRegister = async () => {
-    if (!accepted) { Alert.alert('CGU', "Vous devez accepter les conditions d'utilisation"); return; }
-    if (pass !== confirm) { Alert.alert('Erreur', 'Les mots de passe ne correspondent pas'); return; }
-    if (!gov || !del) { Alert.alert('Erreur', 'Gouvernorat et délégation requis'); return; }
-
-    const common = {
-      date_of_birth: dob, phone, email,
-      password: pass, password_confirmation: confirm,
-      gender: gender as 'MALE' | 'FEMALE',
-      governorate: gov.name, delegation: del.name,
-    };
-
-    setLoading(true);
+    if (!accepted) { setApiError(t("validation.termsRequired")); return; }
+    setLoading(true); setApiError(null);
     try {
-      if (tab === 'patient') {
-        await registerPatientApi({ ...common, firstName: prenom, lastName: nom });
+      const common = { date_of_birth: dob, phone, email, password, password_confirmation: confirm, gender: (gender || "MALE") as "MALE" | "FEMALE", governorate: gov, delegation };
+      let result;
+      if (tab === "patient") {
+        result = await registerPatientApi({ ...common, firstName, lastName });
       } else {
-        if (!profession) { Alert.alert('Erreur', 'La profession est requise'); setLoading(false); return; }
-        await registerProApi({
-          ...common, fullName,
-          profession: profession.name,
-          diplomaFile: { uri: '', name: '', type: '' }, // placeholder — implement file picker
-        });
+        result = await registerProApi({ ...common, fullName: `${firstName} ${lastName}`.trim(), profession, diplomaFile: { uri: "", name: "", type: "" } });
       }
-      Alert.alert('Succès', 'Inscription réussie ! Vous pouvez vous connecter.');
-      navigation.navigate('Login');
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || 'Erreur lors de l\'inscription';
-      Alert.alert('Erreur', msg);
+      const token = result?.data?.access_token ?? result?.access_token;
+      const user  = result?.data?.user ?? result?.user;
+      if (token && user) dispatch(setSession({ token, user }));
+      else navigation.navigate("Login");
+    } catch (e: any) {
+      setApiError(e?.response?.data?.message ?? t("auth.register.errorServer"));
     } finally {
       setLoading(false);
     }
@@ -108,181 +220,296 @@ export default function RegisterScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor="#001551" />
+      <StatusBar barStyle="light-content" backgroundColor={C.primary} />
 
-      <LinearGradient colors={C.gradNavy} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={s.header}>
-        <View style={s.blob} />
+      {/* ── Fond dégradé plein écran ── */}
+      <LinearGradient colors={C.gradNavy} start={{ x: 0, y: 0 }} end={{ x: 0.6, y: 1 }} style={s.bg}>
+        <View style={s.blobTR} />
+        <View style={s.blobBL} />
+
+        {/* Bouton retour — flèche Feather */}
         <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
-          <Text style={s.backIcon}>‹</Text>
+          <Feather name="chevron-left" size={28} color="#fff" />
         </TouchableOpacity>
-       <View style={{ marginBottom: 14 }}>
-  <Image
-    source={require("../../../../assets/logo/logo-2.png")}
-    style={{ width: 120, height: 38, resizeMode: "contain" }}
-  />
-</View>
-        <Text style={s.title}>Inscription</Text>
-        
+
+        <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+
+          {/* Titre au-dessus de la carte */}
+          <View style={s.topSection}>
+        <Text style={s.screenTitle}>{t("auth.register.title").toUpperCase()}</Text>
+        </View>
+
+          {/* ── Carte blanche ── */}
+          <View style={s.card}>
+
+            {/* Erreur */}
+            {!!apiError && (
+              <View style={s.errorBox}>
+                <Text style={s.errorText}>⚠️  {apiError}</Text>
+              </View>
+            )}
+
+            {/* ── Tabs Patient / Professionnel ── */}
+            <View style={s.tabsInner}>
+              {(["patient", "pro"] as const).map((id) => (
+                <TouchableOpacity
+                  key={id}
+                  style={[s.tab, tab === id && s.tabActive]}
+                  onPress={() => setTab(id)}
+                >
+                  <Feather
+                    name={id === "patient" ? "user" : "briefcase"}
+                    size={15}
+                    color={tab === id ? "#fff" : C.muted}
+                    style={{ marginRight: 6 }}
+                  />
+                  <Text style={[s.tabText, tab === id && s.tabTextActive]}>
+                    {id === "patient" ? t("auth.tabs.patient") : t("auth.tabs.professional")}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {/* ════ FORMULAIRE COMMUN ════ */}
+            {/* Prénom + Nom */}
+            <View style={s.row}>
+              <View style={{ flex: 1 }}>
+                <InputField label={t("auth.register.firstName")} icon="user" value={firstName} onChangeText={setFirstName} placeholder={t("auth.register.firstNamePlaceholder")} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <InputField label={t("auth.register.lastName")} icon="user" value={lastName} onChangeText={setLastName} placeholder={t("auth.register.lastNamePlaceholder")} />
+              </View>
+            </View>
+
+            {/* Date de naissance */}
+            <InputField label={t("auth.register.dateOfBirth")} icon="calendar" value={dob} onChangeText={setDob} placeholder={t("auth.register.dateOfBirthPlaceholder")} keyboardType="numeric" />
+
+            {/* Téléphone */}
+            <InputField label={t("auth.register.phone")} icon="phone" value={phone} onChangeText={setPhone} placeholder={t("auth.register.phonePlaceholder")} keyboardType="phone-pad" />
+
+            {/* Email */}
+            <InputField label={t("auth.register.email")} icon="mail" value={email} onChangeText={setEmail} placeholder={t("auth.register.emailPlaceholder")} keyboardType="email-address" />
+
+            {/* Mot de passe */}
+            <InputField label={t("auth.register.password")} icon="lock" value={password} onChangeText={setPassword} placeholder={t("auth.register.passwordPlaceholder")} secure={!showPass} showToggle onToggle={() => setShowPass(!showPass)} />
+
+            {/* Confirmation */}
+            <InputField label={t("auth.register.confirmPassword")} icon="lock" value={confirm} onChangeText={setConfirm} placeholder={t("auth.register.confirmPasswordPlaceholder")} secure={!showConf} showToggle onToggle={() => setShowConf(!showConf)} />
+
+            {/* Genre — seulement pour patient */}
+            {tab === "patient" && (
+              <View style={s.fieldWrap}>
+                <Text style={s.fieldLabel}>{t("auth.register.gender")}</Text>
+                <View style={s.genderRow}>
+                  {(["MALE", "FEMALE"] as const).map((g) => (
+                    <TouchableOpacity key={g} style={[s.genderBtn, gender === g && s.genderBtnActive]} onPress={() => setGender(g)}>
+                      <Feather name={g === "MALE" ? "user" : "user"} size={14} color={gender === g ? C.primary : C.muted} style={{ marginRight: 6 }} />
+                      <Text style={[s.genderText, gender === g && s.genderTextActive]}>
+                        {g === "MALE" ? t("auth.register.male") : t("auth.register.female")}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* Gouvernorat */}
+            <View style={s.fieldWrap}>
+              <Text style={s.fieldLabel}>{t("auth.register.governorate")}</Text>
+              <SelectBtn value={gov} placeholder={t("auth.register.selectGovernorate")} onPress={() => setShowGov(true)} />
+            </View>
+
+            {/* Délégation */}
+            <View style={s.fieldWrap}>
+              <Text style={s.fieldLabel}>{t("auth.register.delegation")}</Text>
+              <SelectBtn
+                value={delegation}
+                placeholder={gov ? t("auth.register.selectDelegation") : t("auth.register.selectGovernorate")}
+                onPress={() => gov && setShowDel(true)}
+                disabled={!gov}
+              />
+            </View>
+
+            {/* Profession — seulement pour pro */}
+            {tab === "pro" && (
+              <>
+                <View style={s.fieldWrap}>
+                  <Text style={s.fieldLabel}>{t("auth.register.profession")}</Text>
+                  <SelectBtn value={profession} placeholder={t("auth.register.selectProfession")} onPress={() => setShowProf(true)} />
+                </View>
+
+                {/* Diplôme */}
+                <View style={s.fieldWrap}>
+                  <Text style={s.fieldLabel}>{t("auth.register.diploma")}</Text>
+                  <TouchableOpacity style={[s.diplomaBox, hasFile && s.diplomaBoxDone]} onPress={() => setHasFile(true)} activeOpacity={0.8}>
+                    <Feather name={hasFile ? "check-circle" : "upload"} size={28} color={hasFile ? C.success : C.primary} style={{ marginBottom: 8 }} />
+                    <Text style={[s.diplomaTitle, { color: hasFile ? C.success : C.primary }]}>
+                      {hasFile ? "diplome_infirmier.pdf sélectionné" : t("auth.register.diplomaUpload")}
+                    </Text>
+                    <Text style={s.diplomaSub}>PDF, JPG, PNG — Max 10 Mo</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+
+            {/* CGU */}
+            <TouchableOpacity style={s.termsRow} onPress={() => setAccepted(!accepted)} activeOpacity={0.7}>
+              <View style={[s.checkbox, accepted && s.checkboxActive]}>
+                {accepted && <Feather name="check" size={12} color="#fff" />}
+              </View>
+              <Text style={s.termsText}>
+                {t("auth.register.acceptTerms") + " "}
+                <Text style={s.termsLink} onPress={() => navigation.navigate("Cgu")}>
+                  {t("auth.register.termsLink")}
+                </Text>
+                {" et "}
+                <Text style={s.termsLink} onPress={() => navigation.navigate("Legal")}>
+                  politique de confidentialité
+                </Text>
+                {" CareUp"}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Bouton créer */}
+            <TouchableOpacity style={[s.submitBtn, loading && { opacity: 0.75 }]} onPress={handleRegister} disabled={loading} activeOpacity={0.85}>
+              <LinearGradient colors={C.gradPrimary ?? [C.primary, C.primaryDark]} start={{ x:0, y:0 }} end={{ x:1, y:0 }} style={s.submitGrad}>
+                {loading
+                  ? <ActivityIndicator color="#fff" />
+                  : <Text style={s.submitText}>{t("auth.register.submit")}</Text>}
+              </LinearGradient>
+            </TouchableOpacity>
+
+            {/* Séparateur */}
+            <View style={s.divider}>
+              <View style={s.divLine} />
+              <Text style={s.divText}>{t("auth.social.dividerOrRegister")}</Text>
+              <View style={s.divLine} />
+            </View>
+
+            {/* Social */}
+            <TouchableOpacity style={s.socialBtnFull} activeOpacity={0.8}>
+              <View style={s.socialCircle}>
+                <Image source={require("../../../../assets/social/googlee.png")} style={s.socialIcon} resizeMode="contain" />
+              </View>
+              <Text style={s.socialBtnText}>{t("auth.social.continueWithGoogle")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={[s.socialBtnFull, { marginTop: 10 }]} activeOpacity={0.8}>
+              <View style={s.socialCircle}>
+                <Image source={require("../../../../assets/social/facebook.png")} style={s.socialIcon} resizeMode="contain" />
+              </View>
+              <Text style={s.socialBtnText}>{t("auth.social.continueWithFacebook")}</Text>
+            </TouchableOpacity>
+
+            {/* Déjà un compte */}
+            <View style={s.bottomRow}>
+              <Text style={s.bottomText}>{t("auth.register.hasAccount")}  </Text>
+              <TouchableOpacity onPress={() => navigation.navigate("Login")}>
+                <Text style={s.link}>{t("auth.register.loginLink")}</Text>
+              </TouchableOpacity>
+            </View>
+
+          </View>
+        </ScrollView>
       </LinearGradient>
 
-      {/* Onglets Patient / Pro */}
-      <View style={s.tabBar}>
-        <View style={s.tabSwitch}>
-          {([['patient', '🧑‍⚕️ Patient'], ['pro', '🩺 Professionnel']] as const).map(([id, label]) => (
-            <TouchableOpacity key={id} onPress={() => setTab(id)} style={[s.tabBtn, tab === id && s.tabBtnActive]}>
-              <Text style={[s.tabText, tab === id && s.tabTextActive]}>{label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={s.form}>
-
-        {tab === 'patient' ? (
-          <View style={s.row2}>
-            <View style={{ flex: 1 }}>
-              <AppInput label="Prénom" placeholder="Jean" value={prenom} onChangeText={setPrenom} required />
-            </View>
-            <View style={{ width: 10 }} />
-            <View style={{ flex: 1 }}>
-              <AppInput label="Nom" placeholder="Dupont" value={nom} onChangeText={setNom} required />
-            </View>
-          </View>
-        ) : (
-          <AppInput label="Nom complet" placeholder="Jean Dupont" value={fullName} onChangeText={setFullName} required />
-        )}
-
-        <AppInput label="Date de naissance" icon="📅" placeholder="YYYY-MM-DD" value={dob} onChangeText={setDob} required />
-        <AppInput label="Téléphone" icon="📱" keyboardType="phone-pad" placeholder="9X XXX XXX" value={phone} onChangeText={setPhone} required />
-        <AppInput label="Email" icon="✉️" keyboardType="email-address" placeholder="email@exemple.com" value={email} onChangeText={setEmail} autoCapitalize="none" required />
-
-        <View style={s.row2}>
-          <View style={{ flex: 1 }}>
-            <AppInput label="Mot de passe" placeholder="••••••••" value={pass} onChangeText={setPass} password required />
-          </View>
-          <View style={{ width: 10 }} />
-          <View style={{ flex: 1 }}>
-            <AppInput label="Confirmer" placeholder="••••••••" value={confirm} onChangeText={setConfirm} password required />
-          </View>
-        </View>
-
-        {/* Genre */}
-        <View style={s.fieldBlock}>
-          <Text style={s.fieldLabel}>Genre <Text style={{ color: C.error }}>*</Text></Text>
-          <View style={s.row2}>
-            {(['MALE', 'FEMALE'] as const).map(g => (
-              <TouchableOpacity key={g} style={[s.genderBtn, gender === g && s.genderBtnActive]} onPress={() => setGender(g)}>
-                <Text style={[s.genderText, gender === g && s.genderTextActive]}>
-                  {g === 'MALE' ? '👨 Masculin' : '👩 Féminin'}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* Gouvernorat */}
-        <View style={s.fieldBlock}>
-          <Text style={s.fieldLabel}>Gouvernorat <Text style={{ color: C.error }}>*</Text></Text>
-          <TouchableOpacity style={s.selectBtn} onPress={() => setShowGov(true)}>
-            <Text style={gov ? s.selectValue : s.selectPlaceholder}>{gov ? gov.name : 'Sélectionner...'}</Text>
-            <Text style={{ color: C.muted }}>▾</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Délégation */}
-        <View style={s.fieldBlock}>
-          <Text style={s.fieldLabel}>Délégation <Text style={{ color: C.error }}>*</Text></Text>
-          <TouchableOpacity style={[s.selectBtn, !gov && { opacity: 0.5 }]} onPress={() => gov && setShowDel(true)} disabled={!gov}>
-            <Text style={del ? s.selectValue : s.selectPlaceholder}>{del ? del.name : 'Sélectionner...'}</Text>
-            <Text style={{ color: C.muted }}>▾</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Profession (Pro only) */}
-        {tab === 'pro' && (
-          <View style={s.fieldBlock}>
-            <Text style={s.fieldLabel}>Profession <Text style={{ color: C.error }}>*</Text></Text>
-            <TouchableOpacity style={s.selectBtn} onPress={() => setShowProf(true)}>
-              <Text style={profession ? s.selectValue : s.selectPlaceholder}>{profession ? profession.name : 'Sélectionner...'}</Text>
-              <Text style={{ color: C.muted }}>▾</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* CGU */}
-        <TouchableOpacity style={s.checkRow} onPress={() => setAccepted(v => !v)} activeOpacity={0.7}>
-          <View style={[s.checkbox, accepted && s.checkboxChecked]}>
-            {accepted && <Text style={{ color: '#fff', fontSize: 10 }}>✓</Text>}
-          </View>
-          <Text style={s.checkText}>
-            J'accepte les{' '}
-            <Text style={{ color: C.primary, fontFamily: FONT.bold }} onPress={() => navigation.navigate('Cgu')}>
-              conditions d'utilisation
-            </Text>
-            {' '}et la{' '}
-            <Text style={{ color: C.primary, fontFamily: FONT.bold }} onPress={() => navigation.navigate('Legal')}>
-              politique de confidentialité
-            </Text>
-          </Text>
-        </TouchableOpacity>
-
-        <Btn variant="primary" size="lg" full icon={loading ? undefined : '✓'} onPress={handleRegister} loading={loading} disabled={loading}>
-          {loading ? 'Inscription...' : 'CRÉER MON COMPTE'}
-        </Btn>
-
-        <Text style={s.loginLink}>
-          Déjà un compte ?{' '}
-          <Text style={{ color: C.primary, fontFamily: FONT.extraBold }} onPress={() => navigation.navigate('Login')}>
-            Se connecter
-          </Text>
-        </Text>
-      </ScrollView>
-
-      {/* Modals */}
-      <SelectModal visible={showGov} title="Gouvernorat" items={GOVERNORATES} onSelect={item => { setGov(item); setDel(null); }} onClose={() => setShowGov(false)} />
-      <SelectModal visible={showDel} title="Délégation" items={delegations} onSelect={setDel} onClose={() => setShowDel(false)} />
-      <SelectModal visible={showProf} title="Profession" items={PROFESSIONS.map(p => ({ id: p, name: p }))} onSelect={setProfession} onClose={() => setShowProf(false)} />
+      {/* PICKERS */}
+      <PickerModal visible={showGov} title={t("auth.register.governorate")} items={GOV_NAMES} selected={gov} onSelect={handleGovSelect} onClose={() => setShowGov(false)} />
+      <PickerModal visible={showDel} title={t("auth.register.delegation")} items={GEO[gov] ?? []} selected={delegation} onSelect={setDelegation} onClose={() => setShowDel(false)} />
+      <PickerModal visible={showProf} title={t("auth.register.profession")} items={PROFESSIONS} selected={profession} onSelect={setProfession} onClose={() => setShowProf(false)} />
     </SafeAreaView>
   );
 }
 
-const sm = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet:   { backgroundColor: C.white, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, position: 'absolute', bottom: 0, left: 0, right: 0 },
-  title:   { fontSize: 16, fontFamily: FONT.black, color: C.secondary, marginBottom: 12 },
-  search:  { backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.border, borderRadius: 11, paddingHorizontal: 14, paddingVertical: 9, marginBottom: 8, fontSize: 13, fontFamily: FONT.regular, color: C.text },
-  item:    { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
-  itemText:{ fontSize: 14, fontFamily: FONT.regular, color: C.text },
-});
-
+/* ═══════════════════════════════════════════════════════════
+   STYLES
+═══════════════════════════════════════════════════════════ */
 const s = StyleSheet.create({
-  safe:   { flex: 1, backgroundColor: C.bg },
-  header: { borderBottomLeftRadius: 32, borderBottomRightRadius: 32, paddingTop: 40, paddingHorizontal: 24, paddingBottom: 28, overflow: 'hidden' },
-  blob:   { position: 'absolute', top: -50, right: -50, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(5,196,220,0.08)' },
-  backBtn: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  backIcon: { fontSize: 22, color: '#fff', lineHeight: 26 },
-  title:    { fontSize: 24, fontFamily: FONT.black, color: '#fff', marginBottom: 4 },
-  subtitle: { fontSize: 13, fontFamily: FONT.regular, color: 'rgba(255,255,255,0.55)' },
-  tabBar:   { backgroundColor: C.white, paddingHorizontal: 16, paddingTop: 12, borderBottomWidth: 1, borderBottomColor: C.border },
-  tabSwitch:{ flexDirection: 'row', backgroundColor: C.bgMuted, borderRadius: 12, padding: 3, gap: 3, marginBottom: 0 },
-  tabBtn:   { flex: 1, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
-  tabBtnActive: { backgroundColor: C.primary },
-  tabText:      { fontSize: 12, fontFamily: FONT.extraBold, color: C.muted },
-  tabTextActive:{ color: '#fff' },
-  form: { padding: 18, paddingBottom: 30 },
-  row2: { flexDirection: 'row', marginBottom: 0 },
-  fieldBlock: { marginBottom: 16 },
-  fieldLabel: { fontSize: 11, fontFamily: FONT.bold, color: C.textMed, marginBottom: 5, textTransform: 'uppercase' },
-  genderBtn:      { flex: 1, paddingVertical: 11, borderRadius: 11, borderWidth: 1.5, borderColor: C.border, alignItems: 'center', marginHorizontal: 4, backgroundColor: C.white },
-  genderBtnActive:{ backgroundColor: C.primary, borderColor: C.primary },
-  genderText:     { fontSize: 13, fontFamily: FONT.bold, color: C.textMed },
-  genderTextActive:{ color: '#fff' },
-  selectBtn:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.white, borderWidth: 1.5, borderColor: C.border, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 12 },
-  selectValue: { fontSize: 13, fontFamily: FONT.regular, color: C.text },
-  selectPlaceholder: { fontSize: 13, fontFamily: FONT.regular, color: C.muted },
-  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.bgMuted, borderRadius: 12, padding: 12, marginBottom: 20 },
-  checkbox: { width: 18, height: 18, borderRadius: 5, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', marginTop: 1, flexShrink: 0 },
-  checkboxChecked: { backgroundColor: C.primary, borderColor: C.primary },
-  checkText: { flex: 1, fontSize: 12, fontFamily: FONT.regular, color: C.textMed, lineHeight: 18 },
-  loginLink: { textAlign: 'center', fontSize: 12, fontFamily: FONT.regular, color: C.muted, marginTop: 14 },
+  safe: { flex: 1 },
+  bg:   { flex: 1 },
+
+  blobTR: { position: "absolute", top: -40, right: -40, width: 200, height: 200, borderRadius: 100, backgroundColor: "rgba(5,196,220,0.10)" },
+  blobBL: { position: "absolute", bottom: 100, left: -50, width: 160, height: 160, borderRadius: 80, backgroundColor: "rgba(5,196,220,0.07)" },
+
+  backBtn: { position: "absolute", top: 14, left: 16, zIndex: 10, padding: 6 },
+
+  scroll: { paddingTop: 70, paddingBottom: 40, paddingHorizontal: 20 },
+
+  // Titre
+  topSection: { flexDirection: "row", alignItems: "baseline", justifyContent: "center", marginBottom: 22 },
+  titleLight: { fontFamily: FONT.black, fontSize: 36, color: "#05C4DC", letterSpacing: 1 },
+  titleDark:  { fontFamily: FONT.black, fontSize: 36, color: "#ffffff",  letterSpacing: 1 },
+
+  // Carte
+  card: {
+    backgroundColor: "#ffffff", borderRadius: 28, padding: 22,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.18, shadowRadius: 24, elevation: 12,
+  },
+
+  errorBox:  { backgroundColor: "#fff0f1", borderWidth: 1, borderColor: "#dc354444", borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 14 },
+  errorText: { fontFamily: FONT.regular, fontSize: 13, color: "#dc3545" },
+
+  // Tabs dans la carte
+  tabsInner: { flexDirection: "row", backgroundColor: C.bgMuted, borderRadius: 14, padding: 4, gap: 4, marginBottom: 20 },
+  tab:          { flex: 1, paddingVertical: 11, borderRadius: 10, flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  tabActive:    { backgroundColor: C.primary },
+  tabText:      { fontFamily: FONT.black, fontSize: 13, color: C.muted },
+  tabTextActive:{ color: "#fff" },
+
+  // Champs
+  row:       { flexDirection: "row", gap: 10 },
+  fieldWrap: { marginBottom: 14 },
+  fieldLabel: { fontFamily: FONT.bold, fontSize: 12, color: "#444", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
+  inputRow:   { flexDirection: "row", alignItems: "center", backgroundColor: "#f6f9fb", borderWidth: 1.5, borderColor: "#e0edf2", borderRadius: 12, paddingHorizontal: 14 },
+  inputIcon:  { marginRight: 10 },
+  input:      { flex: 1, fontFamily: FONT.regular, fontSize: 14, color: "#222", paddingVertical: 13 },
+  eyeBtn:     { paddingHorizontal: 4 },
+
+  // Select
+  selectBtn:            { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#f6f9fb", borderWidth: 1.5, borderColor: "#e0edf2", borderRadius: 12, paddingHorizontal: 14, paddingVertical: 14 },
+  selectBtnDisabled:    { opacity: 0.5 },
+  selectBtnText:        { fontFamily: FONT.regular, fontSize: 14, color: "#222", flex: 1 },
+  selectBtnPlaceholder: { color: "#aaa" },
+
+  // Genre
+  genderRow:        { flexDirection: "row", gap: 10 },
+  genderBtn:        { flex: 1, paddingVertical: 13, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", backgroundColor: "#f6f9fb", borderWidth: 1.5, borderColor: "#e0edf2" },
+  genderBtnActive:  { backgroundColor: C.primary + "14", borderColor: C.primary },
+  genderText:       { fontFamily: FONT.bold, fontSize: 14, color: "#aaa" },
+  genderTextActive: { color: C.primary },
+
+  // Diplôme
+  diplomaBox:     { backgroundColor: "#f6f9fb", borderWidth: 2, borderColor: C.primary + "55", borderStyle: "dashed", borderRadius: 14, padding: 20, alignItems: "center" },
+  diplomaBoxDone: { backgroundColor: C.successBg, borderColor: C.success },
+  diplomaTitle:   { fontFamily: FONT.bold, fontSize: 13, marginBottom: 4 },
+  diplomaSub:     { fontFamily: FONT.regular, fontSize: 11, color: "#aaa" },
+
+  // CGU
+  termsRow:      { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: "#f6f9fb", borderRadius: 12, padding: 14, marginBottom: 20 },
+  checkbox:      { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: "#ddd", alignItems: "center", justifyContent: "center", marginTop: 1, flexShrink: 0 },
+  checkboxActive:{ backgroundColor: C.primary, borderColor: C.primary },
+  termsText:     { flex: 1, fontFamily: FONT.regular, fontSize: 12, color: "#555", lineHeight: 18 },
+  termsLink:     { color: C.primary, fontFamily: FONT.bold },
+
+  // Submit
+  submitBtn:  { borderRadius: 14, overflow: "hidden", marginBottom: 20 },
+  submitGrad: { paddingVertical: 15, alignItems: "center", justifyContent: "center" },
+  submitText: { fontFamily: FONT.black, fontSize: 16, color: "#fff" },
+
+  // Divider
+  divider: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 16 },
+  divLine: { flex: 1, height: 1, backgroundColor: "#e8e8e8" },
+  divText: { fontFamily: FONT.regular, fontSize: 12, color: "#aaa" },
+
+  // Social
+  socialBtnFull: { flexDirection: "row", alignItems: "center", borderWidth: 1.5, borderColor: "#e0e0e0", borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16, backgroundColor: "#fafafa", gap: 12 },
+  socialCircle:  { width: 30, height: 30, borderRadius: 15, backgroundColor: "#f0f0f0", alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  socialIcon:    { width: 22, height: 22 },
+  socialBtnText: { fontFamily: FONT.bold, fontSize: 14, color: "#333", flex: 1, textAlign: "center" },
+
+  // Bas
+  bottomRow:  { flexDirection: "row", justifyContent: "center", marginTop: 18 },
+  bottomText: { fontFamily: FONT.regular, fontSize: 13, color: "#888" },
+  link:       { fontFamily: FONT.black, fontSize: 13, color: C.primary },
+  screenTitle: { fontFamily: FONT.black, fontSize: 36, color: C.white, letterSpacing: 2, textAlign: 'center' },
 });

@@ -12,8 +12,9 @@ interface LogoProps {
 
 // ─── Assets ──────────────────────────────────────────────────────────────────
 
-const LOGO_DARK  = require("../../../../assets/logo/logo-2.png") // logo couleur (fond clair)
-const LOGO_LIGHT = require("../../../../assets/logo/logo-2.png")  // remplace par logo blanc si tu en as un
+// src/ui/components/ → 3 niveaux → racine CAREUP/
+const LOGO_DARK  = require("../../../assets/logo/logo-2.png");
+const LOGO_LIGHT = require("../../../assets/logo/logo-2.png");
 
 // ─── Composant ───────────────────────────────────────────────────────────────
 

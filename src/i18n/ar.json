@@ -18,9 +18,10 @@
     "optional": "اختياري",
     "required": "مطلوب",
     "select": "اختر...",
-    "all": "الكل"
+    "all": "الكل",
+    "and": "و",
+    "noResult": "لا توجد نتائج"
   },
-
   "welcome": {
     "title": "مرحبًا بك في CareUp",
     "subtitle": "ابحث عن متخصص رعاية صحية منزلية في دقائق.",
@@ -30,8 +31,13 @@
     "contact": "اتصل بنا",
     "cgu": "شروط الاستخدام"
   },
-
   "auth": {
+    "social": {
+      "continueWithGoogle": "المتابعة مع Google",
+      "continueWithFacebook": "المتابعة مع Facebook",
+      "dividerOr": "أو",
+      "dividerOrRegister": "أو التسجيل بواسطة"
+    },
     "tabs": {
       "patient": "مريض",
       "professional": "متخصص"
@@ -51,17 +57,17 @@
       "errorServer": "خطأ في الخادم، يرجى المحاولة مرة أخرى"
     },
     "register": {
-      "title": "إنشاء حساب",
+      "title": "التسجيل",
       "subtitle": "انضم إلى CareUp اليوم",
       "firstName": "الاسم الأول",
-      "firstNamePlaceholder": "محمد",
+      "firstNamePlaceholder": "",
       "lastName": "اللقب",
-      "lastNamePlaceholder": "بن علي",
+      "lastNamePlaceholder": "",
       "fullName": "الاسم الكامل",
       "fullNamePlaceholder": "اسمك الكامل...",
       "dateOfBirth": "تاريخ الميلاد",
       "phone": "الهاتف",
-      "phonePlaceholder": "9X XXX XXX",
+      "phonePlaceholder": "+216",
       "email": "البريد الإلكتروني",
       "emailPlaceholder": "بريدك@مثال.com",
       "password": "كلمة المرور",
@@ -84,10 +90,13 @@
       "successTitle": "تم إنشاء الحساب!",
       "successMessage": "تم إنشاء حسابك بنجاح.",
       "errorEmailExists": "هذا البريد الإلكتروني مستخدم بالفعل",
-      "errorServer": "خطأ أثناء إنشاء الحساب"
+      "errorServer": "خطأ أثناء إنشاء الحساب",
+      "dateOfBirthPlaceholder": "يوم/شهر/سنة",
+      "selectGovernorate": "اختر الولاية",
+      "selectDelegation": "اختر المعتمدية",
+      "selectProfession": "اختر مهنتك"
     }
   },
-
   "dashboard": {
     "title": "لوحة التحكم",
     "hello": "مرحبًا",
@@ -111,7 +120,6 @@
       "realtime": "متابعة فورية"
     }
   },
-
   "demandes": {
     "title": "طلباتي",
     "new": "إنشاء طلب",
@@ -148,7 +156,6 @@
     },
     "error": "تعذر تحميل الطلبات"
   },
-
   "services": {
     "title": "طلب جديد",
     "subtitle": "ما نوع الرعاية التي تبحث عنها؟",
@@ -169,7 +176,6 @@
     },
     "error": "تعذر تحميل أنواع الخدمات"
   },
-
   "chat": {
     "title": "المحادثات",
     "empty": "لا توجد محادثات",
@@ -182,7 +188,6 @@
     "today": "اليوم",
     "yesterday": "أمس"
   },
-
   "profile": {
     "title": "ملفي الشخصي",
     "tabs": {
@@ -226,31 +231,71 @@
       "professional": "متخصص"
     }
   },
-
   "about": {
-    "title": "حول CareUp",
-    "mission": "مهمتنا",
-    "team": "فريقنا",
-    "version": "الإصدار"
+    "title": "من نحن",
+    "subtitle": "ربط المرضى بمقدمي الرعاية في تونس",
+    "statDoctors": "طبيب",
+    "statPatients": "مريض",
+    "statSatisfied": "راضٍ",
+    "statSupport": "دعم",
+    "sectionMission": "مهمتنا",
+    "missionTitle": "رعاية صحية في متناول الجميع",
+    "missionDesc": "تُحدث CareUp ثورة في الوصول إلى الرعاية الصحية في تونس من خلال ربط المرضى بالمهنيين المؤهلين — رعاية سريعة وعالية الجودة لكل عائلة.",
+    "sectionHealth": "الصحة والعافية",
+    "sectionPartners": "شركاؤنا",
+    "ctaTitle": "كن شريكاً",
+    "ctaDesc": "انضم إلى شبكة المهنيين الصحيين المعتمدين.",
+    "ctaBtn": "تواصل معنا →",
+    "topic0tag": "القلب والأوعية",
+    "topic0title": "الاعتناء بقلبك",
+    "topic0desc": "النشاط البدني المنتظم يقلل مخاطر القلب والأوعية بنسبة 35٪.",
+    "topic1tag": "الأعصاب",
+    "topic1title": "الصحة النفسية، أولويتنا",
+    "topic1desc": "تدمج CareUp دعماً نفسياً للمرضى ومقدمي الرعاية.",
+    "topic2tag": "الوقاية",
+    "topic2title": "الأدوية والمتابعة العلاجية",
+    "topic2desc": "تذكيرات ذكية لعدم تفويت جرعاتك.",
+    "topic3tag": "الأمومة",
+    "topic3title": "متابعة الحمل وما بعد الولادة",
+    "topic3desc": "قابلات معتمدات في المنزل من الحمل إلى ما بعد الولادة.",
+    "partner0name": "عيادة هنيبعل",
+    "partner0type": "عيادة",
+    "partner1name": "مستشفى الرابطة",
+    "partner1type": "مستشفى",
+    "partner2name": "مختبر فارما",
+    "partner2type": "مختبر",
+    "partner3name": "صحة بلس",
+    "partner3type": "تأمين",
+    "partner4name": "الصندوق الوطني",
+    "partner4type": "صندوق",
+    "partner5name": "ميدإكسبريس",
+    "partner5type": "صيدلية"
   },
-
   "contact": {
     "title": "اتصل بنا",
-    "subtitle": "نحن هنا لمساعدتك",
+    "subtitle": "رد خلال 24 ساعة · دعم 7/7",
+    "phone": "الهاتف",
+    "phoneValue": "+216 71 000 000",
+    "email": "البريد الإلكتروني",
+    "emailValue": "contact@careup.tn",
+    "address": "العنوان",
+    "addressValue": "تونس، تونس",
+    "hours": "أوقات العمل",
+    "hoursValue": "الإثنين–الجمعة 08h–18h",
+    "sectionSend": "إرسال رسالة",
     "name": "الاسم الكامل",
     "namePlaceholder": "اسمك...",
-    "email": "البريد الإلكتروني",
+    "emailField": "البريد الإلكتروني",
     "emailPlaceholder": "بريدك@مثال.com",
     "subject": "الموضوع",
     "subjectPlaceholder": "موضوع الرسالة...",
     "message": "الرسالة",
-    "messagePlaceholder": "رسالتك...",
-    "submit": "إرسال",
+    "messagePlaceholder": "اشرح طلبك...",
+    "send": "✈️  إرسال الرسالة",
     "successTitle": "تم إرسال الرسالة!",
-    "successMessage": "سنرد عليك في أقرب وقت ممكن.",
-    "error": "خطأ أثناء إرسال الرسالة"
+    "successDesc": "سيرد فريقنا خلال 24 ساعة.",
+    "newMessage": "رسالة جديدة"
   },
-
   "cgu": {
     "title": "شروط الاستخدام",
     "sections": {
@@ -269,7 +314,6 @@
       "contact": "13. الاتصال"
     }
   },
-
   "legal": {
     "title": "سياسة الخصوصية",
     "sections": {
@@ -291,7 +335,6 @@
       "portability": "حق نقل البيانات"
     }
   },
-
   "errors": {
     "network": "لا يوجد اتصال بالإنترنت",
     "server": "خطأ في الخادم، يرجى المحاولة مرة أخرى",
@@ -299,7 +342,6 @@
     "unauthorized": "انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى",
     "unknown": "حدث خطأ غير متوقع"
   },
-
   "validation": {
     "required": "هذا الحقل مطلوب",
     "emailInvalid": "صيغة البريد الإلكتروني غير صحيحة",

@@ -1,31 +1,30 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from "react";
 import {
-  View, Text, TouchableOpacity, ScrollView, TextInput,
-  StyleSheet, SafeAreaView, StatusBar,
-} from 'react-native';
-import { Avatar } from '../../../../ui/components/Card';
-import { C, FONT } from '../../../../theme/colors';
+  View, Text, TouchableOpacity, FlatList, TextInput,
+  StyleSheet, SafeAreaView, StatusBar, KeyboardAvoidingView, Platform,
+} from "react-native";
+import { Avatar } from "../../../../ui/components/Card";
+import { C, FONT } from "../../../../theme/colors";
 
-type Msg = { id: number; sent: boolean; text: string; time: string };
+type Message = { id: number; sent: boolean; text: string; time: string };
 
-const INIT_MSGS: Msg[] = [
-  { id: 1, sent: false, text: "Bonjour, je confirme votre rendez-vous à 14h30.", time: '13:45' },
-  { id: 2, sent: true,  text: 'Merci ! Dois-je préparer quelque chose ?',         time: '13:48' },
-  { id: 3, sent: false, text: "Non, j'apporterai tout. À tout à l'heure !",       time: '13:52' },
+const INIT_MSGS: Message[] = [
+  { id: 1, sent: false, text: "Bonjour, je confirme votre rendez-vous pour aujourd'hui à 14h30.", time: "13:45" },
+  { id: 2, sent: true,  text: "Merci ! Dois-je préparer quoi que ce soit avant votre arrivée ?",   time: "13:48" },
+  { id: 3, sent: false, text: "Non, j'apporterai tout le matériel nécessaire. Assurez-vous juste que l'accès soit facilité. À tout à l'heure !", time: "13:52" },
 ];
 
-export function ConversationScreen({ navigation, route }: any) {
-  const chat = route.params?.chat || { name: route.params?.name || 'Professionnel', role: 'Professionnel', online: true, colors: C.gradPrimary };
-  const [msgs, setMsgs] = useState<Msg[]>(INIT_MSGS);
-  const [input, setInput] = useState('');
-  const listRef = useRef<ScrollView>(null);
+export default function ConversationScreen({ route, navigation }: any) {
+  const chat = route.params?.chat ?? { name: "Dr. Sonia Mâali", role: "Infirmière", online: true, colors: ["#05C4DC","#0497a8"] };
+  const [msgs, setMsgs] = useState<Message[]>(INIT_MSGS);
+  const [draft, setDraft] = useState("");
+  const listRef = useRef<FlatList>(null);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    const now = new Date();
-    const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-    setMsgs(prev => [...prev, { id: prev.length + 1, sent: true, text: input.trim(), time: t }]);
-    setInput('');
+  const sendMsg = () => {
+    if (!draft.trim()) return;
+    const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    setMsgs((p) => [...p, { id: p.length + 1, sent: true, text: draft.trim(), time: now }]);
+    setDraft("");
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
   };
 
@@ -33,84 +32,133 @@ export function ConversationScreen({ navigation, route }: any) {
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="dark-content" backgroundColor={C.white} />
 
-      {/* Header */}
-      <View style={s.header}>
+      {/* ── Top bar ── */}
+      <View style={s.topBar}>
         <TouchableOpacity style={s.backBtn} onPress={() => navigation.goBack()}>
           <Text style={s.backIcon}>‹</Text>
         </TouchableOpacity>
-        <Avatar name={chat.name} size={40} colors={chat.colors} online={chat.online} />
-        <View style={{ flex: 1 }}>
-          <Text style={s.convName}>{chat.name}</Text>
-          <Text style={[s.convStatus, { color: chat.online ? C.success : C.muted }]}>
-            {chat.online ? '● En ligne' : '● Hors ligne'}
+        <Avatar name={chat.name} size={42} colors={chat.colors} online={chat.online} />
+        <View style={s.topInfo}>
+          <Text style={s.topName}>{chat.name}</Text>
+          <Text style={[s.topStatus, { color: chat.online ? C.success : C.muted }]}>
+            {chat.online ? "● En ligne" : "● Hors ligne"}{"  ·  "}{chat.role}
           </Text>
         </View>
-        <TouchableOpacity style={s.actionBtn}><Text style={{ fontSize: 18 }}>📞</Text></TouchableOpacity>
-        <TouchableOpacity style={s.actionBtn}><Text style={{ fontSize: 18 }}>📹</Text></TouchableOpacity>
+        <View style={s.topActions}>
+          {["📞","📹"].map((ic) => (
+            <TouchableOpacity key={ic} style={s.actionBtn}>
+              <Text style={{ fontSize: 16 }}>{ic}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
 
-      {/* Messages */}
-      <ScrollView
-        ref={listRef}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={s.msgsList}
-        onContentSizeChange={() => listRef.current?.scrollToEnd()}
+      {/* ── Messages ── */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
       >
-        <View style={s.dayBadge}><Text style={s.dayText}>Aujourd'hui</Text></View>
-        {msgs.map(m => (
-          <View key={m.id} style={[s.msgRow, m.sent ? s.msgRowRight : s.msgRowLeft]}>
-            {!m.sent && <Avatar name={chat.name} size={26} colors={chat.colors} />}
-            <View style={[s.bubble, m.sent ? s.bubbleSent : s.bubbleRecv]}>
-              <Text style={[s.bubbleText, m.sent && { color: '#fff' }]}>{m.text}</Text>
-              <Text style={[s.bubbleTime, m.sent && { color: 'rgba(255,255,255,0.55)' }]}>
-                {m.time}{m.sent ? ' ✓✓' : ''}
-              </Text>
+        <FlatList
+          ref={listRef}
+          data={msgs}
+          keyExtractor={(m) => String(m.id)}
+          contentContainerStyle={s.msgList}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          ListHeaderComponent={
+            <View style={s.dateSeparator}>
+              <Text style={s.dateSeparatorText}>Aujourd'hui</Text>
             </View>
-          </View>
-        ))}
-      </ScrollView>
-
-      {/* Input */}
-      <View style={s.inputRow}>
-        <TouchableOpacity style={s.attachBtn}><Text style={{ fontSize: 18 }}>📎</Text></TouchableOpacity>
-        <TextInput
-          value={input} onChangeText={setInput}
-          onSubmitEditing={handleSend}
-          placeholder="Écrire un message..."
-          placeholderTextColor={C.muted}
-          style={s.msgInput}
+          }
+          renderItem={({ item: m }) => (
+            <View style={[s.msgRow, m.sent ? s.msgRowSent : s.msgRowRecv]}>
+              {!m.sent && (
+                <Avatar name={chat.name} size={28} colors={chat.colors} />
+              )}
+              <View style={[s.bubble, m.sent ? s.bubbleSent : s.bubbleRecv]}>
+                <Text style={[s.bubbleText, m.sent ? s.bubbleTextSent : s.bubbleTextRecv]}>
+                  {m.text}
+                </Text>
+                <Text style={[s.bubbleTime, m.sent ? s.bubbleTimeSent : s.bubbleTimeRecv]}>
+                  {m.time}{m.sent ? "  ✓✓" : ""}
+                </Text>
+              </View>
+            </View>
+          )}
         />
-        <TouchableOpacity style={s.sendBtn} onPress={handleSend}>
-          <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800' }}>›</Text>
-        </TouchableOpacity>
-      </View>
+
+        {/* ── Input ── */}
+        <View style={s.inputBar}>
+          <TouchableOpacity style={s.inputActionBtn}>
+            <Text style={{ fontSize: 17 }}>📎</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={s.inputActionBtn}>
+            <Text style={{ fontSize: 17 }}>😊</Text>
+          </TouchableOpacity>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            onSubmitEditing={sendMsg}
+            placeholder="Écrire un message..."
+            placeholderTextColor={C.muted}
+            style={s.textInput}
+            returnKeyType="send"
+            multiline
+          />
+          <TouchableOpacity style={s.sendBtn} onPress={sendMsg} activeOpacity={0.85}>
+            <Text style={{ fontSize: 18, color: "#fff" }}>›</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-export default ConversationScreen;
-
 const s = StyleSheet.create({
-  safe:    { flex: 1, backgroundColor: C.bg },
-  header:  { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border },
-  backBtn: { width: 36, height: 36, borderRadius: 11, backgroundColor: C.bgMuted, alignItems: 'center', justifyContent: 'center' },
-  backIcon:{ fontSize: 22, color: C.text, lineHeight: 26 },
-  convName:  { fontSize: 13, fontFamily: FONT.extraBold, color: C.text },
-  convStatus:{ fontSize: 10, fontFamily: FONT.regular },
-  actionBtn: { width: 36, height: 36, borderRadius: 11, backgroundColor: C.bgMuted, alignItems: 'center', justifyContent: 'center' },
-  msgsList:  { padding: 14, paddingBottom: 10 },
-  dayBadge:  { alignSelf: 'center', backgroundColor: C.bgMuted, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 3, marginBottom: 12 },
-  dayText:   { fontSize: 10, fontFamily: FONT.regular, color: C.muted },
-  msgRow:    { flexDirection: 'row', marginBottom: 8, gap: 7, alignItems: 'flex-end' },
-  msgRowRight: { justifyContent: 'flex-end' },
-  msgRowLeft:  { justifyContent: 'flex-start' },
-  bubble:      { maxWidth: '72%', borderRadius: 16, padding: 10, paddingHorizontal: 13 },
-  bubbleSent:  { backgroundColor: C.primary, borderBottomRightRadius: 4 },
-  bubbleRecv:  { backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderBottomLeftRadius: 4 },
-  bubbleText:  { fontSize: 12, fontFamily: FONT.regular, color: C.text, lineHeight: 18 },
-  bubbleTime:  { fontSize: 9, fontFamily: FONT.regular, color: C.muted, marginTop: 4, textAlign: 'right' },
-  inputRow:    { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.border },
-  attachBtn:   { width: 36, height: 36, borderRadius: 11, backgroundColor: C.bgMuted, alignItems: 'center', justifyContent: 'center' },
-  msgInput:    { flex: 1, backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.border, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, fontSize: 12, fontFamily: FONT.regular, color: C.text },
-  sendBtn:     { width: 38, height: 38, borderRadius: 19, backgroundColor: C.primary, alignItems: 'center', justifyContent: 'center' },
+  safe: { flex: 1, backgroundColor: C.bg },
+
+  topBar: {
+    flexDirection: "row", alignItems: "center", gap: 12,
+    backgroundColor: C.white, paddingHorizontal: 16, paddingVertical: 12,
+    borderBottomWidth: 1, borderBottomColor: C.border,
+  },
+  backBtn:    { width: 36, height: 36, borderRadius: 12, backgroundColor: C.bgMuted, alignItems: "center", justifyContent: "center" },
+  backIcon:   { fontSize: 20, color: C.text, lineHeight: 24 },
+  topInfo:    { flex: 1 },
+  topName:    { fontFamily: FONT.black, fontSize: 14, color: C.text },
+  topStatus:  { fontFamily: FONT.regular, fontSize: 11, marginTop: 1 },
+  topActions: { flexDirection: "row", gap: 8 },
+  actionBtn:  { width: 36, height: 36, borderRadius: 12, backgroundColor: C.bgMuted, alignItems: "center", justifyContent: "center" },
+
+  msgList:   { padding: 16, paddingBottom: 12 },
+  dateSeparator: { alignItems: "center", marginBottom: 14 },
+  dateSeparatorText: {
+    backgroundColor: C.bgMuted, borderRadius: 20,
+    paddingHorizontal: 14, paddingVertical: 4,
+    fontFamily: FONT.regular, fontSize: 11, color: C.muted,
+  },
+
+  msgRow:     { flexDirection: "row", marginBottom: 8, gap: 8, alignItems: "flex-end" },
+  msgRowSent: { justifyContent: "flex-end" },
+  msgRowRecv: { justifyContent: "flex-start" },
+
+  bubble:      { maxWidth: "72%", borderRadius: 18, padding: 12 },
+  bubbleSent:  { backgroundColor: C.primary, borderBottomRightRadius: 4, shadowColor: C.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 3 },
+  bubbleRecv:  { backgroundColor: C.white, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: C.border, shadowColor: "#001551", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8, elevation: 2 },
+
+  bubbleText:     { fontFamily: FONT.regular, fontSize: 13, lineHeight: 20 },
+  bubbleTextSent: { color: "#fff" },
+  bubbleTextRecv: { color: C.text },
+  bubbleTime:     { fontFamily: FONT.regular, fontSize: 10, marginTop: 5, textAlign: "right" },
+  bubbleTimeSent: { color: "rgba(255,255,255,0.6)" },
+  bubbleTimeRecv: { color: C.muted },
+
+  inputBar: {
+    flexDirection: "row", alignItems: "center", gap: 8,
+    backgroundColor: C.white, paddingHorizontal: 12, paddingVertical: 10,
+    borderTopWidth: 1, borderTopColor: C.border,
+  },
+  inputActionBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: C.bgMuted, alignItems: "center", justifyContent: "center" },
+  textInput:      { flex: 1, backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.border, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, fontFamily: FONT.regular, fontSize: 13, color: C.text, maxHeight: 100 },
+  sendBtn:        { width: 38, height: 38, borderRadius: 19, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
 });

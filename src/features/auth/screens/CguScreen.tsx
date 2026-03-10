@@ -269,13 +269,13 @@ const s = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontFamily: FONT.bold,
-    color: C.navy,
+    color: C.primary,
     flex: 1,
   },
   paragraph: {
     fontSize: 14,
     lineHeight: 22,
-    color: C.textMuted,
+    color: C.textMed,
     fontFamily: FONT.regular,
     textAlign: "justify",
   },
@@ -298,7 +298,7 @@ const s = StyleSheet.create({
   listText: {
     fontSize: 14,
     lineHeight: 22,
-    color: C.textMuted,
+    color: C.textMed,
     fontFamily: FONT.regular,
     flex: 1,
   },
@@ -320,7 +320,7 @@ const s = StyleSheet.create({
   contactTitle: {
     fontSize: 15,
     fontFamily: FONT.bold,
-    color: C.navy,
+    color: C.primary,
     marginBottom: 10,
   },
   contactRow: {
@@ -331,7 +331,7 @@ const s = StyleSheet.create({
   },
   contactText: {
     fontSize: 14,
-    color: C.textMuted,
+    color: C.textMed,
     fontFamily: FONT.regular,
     flex: 1,
     lineHeight: 20,
